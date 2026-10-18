@@ -86,6 +86,16 @@ console.log('Stream events: the song on air, not the song loading');
     check('and goes out at once when something changes', events().filter((e) => e.type === 'stream.health').pop().data.loading === true);
 }
 
+{
+    // Nothing playing, a song just loaded on deck B: no deck is on air, so no song is announced
+    const { dj, ev, events } = desk();
+    dj.broadcast.isLive = true;
+    dj.decks.A.isPlaying = false; dj.decks.B.isPlaying = false;
+    dj.decks.B.metadata.metadata.title = 'Just Loaded'; dj.audioRouter._lastCrossfadePosition = 1;
+    ev.tick();
+    check('nothing playing and a freshly loaded deck: no track.changed', events().filter((e) => e.type === 'track.changed').length === 0 && events().some((e) => e.type === 'stream.health'));
+}
+
 console.log('Stream events: handovers');
 {
     const { dj, ev, events, relayed } = desk();
