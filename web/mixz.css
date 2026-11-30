@@ -1212,6 +1212,7 @@ body:not(.pro-mode) .top-bar #master-meter { display: none; }
     body .top-bar .simple-flow-group, body:not(.pro-mode) .top-bar .toolbar-group.simple-flow-group { flex: 1 1 100%; flex-wrap: wrap; border-right: 0; padding-right: 0; margin-right: 0; }
     .top-bar .simple-flow-group .stream-page-btn { margin-left: 0; }
     .top-bar .btn-toolbar { flex: 0 0 auto; }
+    body.pro-mode .top-bar .btn-toolbar { height: 40px; min-height: 40px; font-size: 0.75rem; }
 
     /* Deck header: the song title gets the whole first line, BPM and key move under it */
     .deck-header { flex-wrap: wrap; row-gap: 8px; }
