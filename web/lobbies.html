@@ -77,13 +77,25 @@ document.getElementById('lobbies').innerHTML = LOBBIES.map((l) => {
     + `<div class="row"><a class="btn primary" href="${esc(k.stream)}">STREAM</a>`
     + `<a class="btn ghost" href="${esc(k.watch)}" target="_blank" rel="noopener">WATCH</a>`
     + `<button class="btn ghost" type="button" data-copy="${esc(k.watch)}">COPY WATCH LINK</button></div>`
+    + `<div class="link copy-note" role="status" aria-live="polite" hidden></div>`
     + `<div class="link">${esc(k.stream)}</div></section>`;
 }).join('');
 
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]');
   if (!b) return;
-  navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'COPIED'; setTimeout(() => { b.textContent = 'COPY WATCH LINK'; }, 1500); });
+  const note = b.closest('.lobby').querySelector('.copy-note');
+  const link = b.dataset.copy;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(link);
+    b.textContent = 'COPIED';
+    note.hidden = true;
+    setTimeout(() => { b.textContent = 'COPY WATCH LINK'; }, 1500);
+  } catch {
+    note.textContent = `Copy unavailable. Copy this watch link: ${link}`;
+    note.hidden = false;
+  }
 });
 
 const note = document.getElementById('rq-note');
