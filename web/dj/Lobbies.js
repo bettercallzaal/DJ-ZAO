@@ -9,6 +9,9 @@
 export const LOBBIES = [
     { room: 'zaal', name: "Zaal's lobby", about: "Zaal's own sets. Stream from here when Zaal is on the decks." },
     { room: 'guest', name: 'Guest lobby', about: 'For a guest DJ. Open it, stream, and the watch link follows your set.' },
+    // Zaal, 4 Dec 2026: "Let's make a pkmn lobby aswell. And a r3plicant one too".
+    { room: 'pkmn', name: 'PKMN lobby', about: 'The PKMN room. Stream from here for a PKMN set.' },
+    { room: 'r3plicant', name: "R3plicant's lobby", about: "R3plicant's own sets. Stream from here when R3plicant is on the decks." },
 ];
 
 const KNOWN = new Map(LOBBIES.map((l) => [l.room, l.name]));
