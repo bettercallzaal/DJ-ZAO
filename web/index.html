@@ -34,6 +34,61 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <!-- ===== LISTENER HOME (Zaal, 4 Dec 2026: "upgrade the ui to have way less ... super
+         simple UI, ZAO branded, for sharing music in ZAO, start of ZAO Music in corner").
+         What a listener sees first: one button that plays the featured mix and the artists'
+         Hearths on Sparkz. The expert decks are one tap away (DJ mode) and that choice is
+         remembered. ?dj opens the decks straight away; ?listen brings this back. -->
+    <style>
+        #listen-home { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at 50% 30%, #1d1608 0%, #0a0a0a 70%); color: #f5f1e8; padding: 24px; overflow-y: auto; }
+        #listen-home[hidden] { display: none; }
+        #listen-home .lh-corner { position: absolute; top: 18px; left: 20px; font-size: 12px; font-weight: 700;
+            letter-spacing: 2px; text-transform: uppercase; color: #f5c542; text-decoration: none; }
+        #listen-home .lh-card { width: 100%; max-width: 420px; text-align: center; }
+        #listen-home .lh-logo { font-family: 'Bricolage Grotesque', sans-serif; font-size: 56px; font-weight: 800; letter-spacing: -1px; }
+        #listen-home .lh-logo span { color: #f5c542; }
+        #listen-home .lh-tag { margin: 6px 0 28px; font-size: 17px; opacity: .8; }
+        #listen-home .lh-play { display: block; padding: 22px; border-radius: 999px; background: #f5c542; color: #0a0a0a;
+            font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; text-decoration: none; }
+        #listen-home .lh-play:active { transform: scale(.98); }
+        #listen-home .lh-sub { margin: 10px 0 26px; font-size: 13px; opacity: .65; }
+        #listen-home .lh-links { display: flex; flex-direction: column; gap: 10px; }
+        #listen-home .lh-links a, #listen-home .lh-dj { display: block; padding: 13px; border-radius: 12px; border: 1px solid #3a3320;
+            color: #f5f1e8; text-decoration: none; font-size: 15px; background: transparent; cursor: pointer; font-family: inherit; }
+        #listen-home .lh-dj { margin-top: 22px; width: 100%; opacity: .75; font-size: 13px; }
+    </style>
+    <div id="listen-home" hidden>
+        <span class="lh-corner">ZAO Music</span>
+        <div class="lh-card">
+            <div class="lh-logo">DJ <span>ZAO</span></div>
+            <p class="lh-tag">The DJ that only plays ZAO artists.</p>
+            <a class="lh-play" href="/launch">&#9654; PLAY THE MIX</a>
+            <p class="lh-sub">WaveWarZ Africa launch mix. 13 songs, 40 minutes.</p>
+            <div class="lh-links">
+                <a href="https://trysparkz.com/c/wavewarz-africa" target="_blank" rel="noopener">Back the artists on Sparkz</a>
+                <a href="/lobbies">Listen live in a lobby</a>
+            </div>
+            <button type="button" class="lh-dj" id="lh-dj">DJ mode: mix it yourself on two decks</button>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var KEY = 'djzao-mode';
+            var q = new URLSearchParams(location.search);
+            if (q.has('listen')) localStorage.removeItem(KEY);
+            if (q.has('dj')) localStorage.setItem(KEY, 'dj');
+            var home = document.getElementById('listen-home');
+            window.__listenHome = localStorage.getItem(KEY) !== 'dj';
+            home.hidden = !window.__listenHome;
+            document.getElementById('lh-dj').addEventListener('click', function () {
+                localStorage.setItem(KEY, 'dj');
+                window.__listenHome = false;
+                home.hidden = true;
+                if (window.__showTutorialIfNew) window.__showTutorialIfNew();
+            });
+        })();
+    </script>
     <div id="dj-app">
 
         <!-- ===== TOP BAR ===== -->
@@ -1490,7 +1545,7 @@
                 {
                     target: null,
                     title: 'Welcome to DJ ZAO',
-                    desc: 'A powerful DJ platform made simple. Let\'s learn the basics — this takes about 30 seconds.',
+                    desc: 'A powerful DJ platform made simple. Let\'s learn the basics, it takes about 30 seconds.',
                 },
                 {
                     target: '#deck-a .deck-header',
@@ -1514,7 +1569,7 @@
                 },
                 {
                     target: '[data-tutorial="flow"]',
-                    title: 'Flow Mode — Auto DJ',
+                    title: 'Flow Mode: Auto DJ',
                     desc: 'Not sure where to start? Flow Mode picks tracks and mixes them automatically. Just sit back and enjoy.',
                 },
                 {
@@ -1628,8 +1683,12 @@
             tutorial.show();
         });
 
-        // Auto-show on first visit (delay lets the page render)
-        if (!localStorage.getItem(TUTORIAL_KEY)) {
+        // Auto-show on first visit (delay lets the page render). Someone on the listener
+        // home sees it only after choosing DJ mode.
+        window.__showTutorialIfNew = () => {
+            if (!localStorage.getItem(TUTORIAL_KEY)) setTimeout(() => tutorial.show(), 600);
+        };
+        if (!window.__listenHome && !localStorage.getItem(TUTORIAL_KEY)) {
             setTimeout(() => tutorial.show(), 1000);
         }
 

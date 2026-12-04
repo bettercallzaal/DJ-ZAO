@@ -19,7 +19,7 @@ export const lobbyLabel = (room) => KNOWN.get(room) || `Lobby ${room}`;
 // The two links every lobby has: where its host streams from, and where everyone watches.
 export function lobbyLinks(origin, room) {
     const o = String(origin || '').replace(/\/$/, '');
-    return { stream: `${o}/stream/${room}`, watch: `${o}/mix.html#lobby=${room}` };
+    return { stream: `${o}/stream/${room}`, watch: `${o}/w/${room}` };
 }
 
 // What a lobby request sends to /api/feedback, or an error string.

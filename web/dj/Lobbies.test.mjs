@@ -11,7 +11,7 @@ console.log('Lobbies');
 check("Zaal's lobby and the guest lobby are listed, with valid lobby names", LOBBIES.map((l) => l.room).join() === 'zaal,guest' && LOBBIES.every((l) => validRoom(l.room)));
 check('labels: known lobbies by name, others by their link name', lobbyLabel('zaal') === "Zaal's lobby" && lobbyLabel('guest') === 'Guest lobby' && lobbyLabel('main-stage') === 'Lobby main-stage');
 const l = lobbyLinks('https://zaomixz.vercel.app/', 'zaal');
-check('stream link is /stream/<lobby>, watch link is mix.html#lobby=<lobby>', l.stream === 'https://zaomixz.vercel.app/stream/zaal' && l.watch === 'https://zaomixz.vercel.app/mix.html#lobby=zaal');
+check('stream link is /stream/<lobby>, watch link is /w/<lobby>', l.stream === 'https://zaomixz.vercel.app/stream/zaal' && l.watch === 'https://zaomixz.vercel.app/w/zaal');
 
 check('/stream/zaal is the stream view and claims zaal', isStreamView({ pathname: '/stream/zaal', search: '' }) && streamRoom({ pathname: '/stream/zaal' }) === 'zaal' && streamRoom({ pathname: '/stream/zaal/' }) === 'zaal');
 check('plain /stream claims nothing', streamRoom({ pathname: '/stream' }) === '' && streamRoom({ pathname: '/stream/' }) === '');

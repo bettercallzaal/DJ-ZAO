@@ -18,7 +18,7 @@ console.log('Lobby names and links');
 check('a name becomes a short link name', roomSlug('Main Stage!') === 'main-stage' && roomSlug('  Après  Hours ') === 'apres-hours');
 check('a name with nothing usable is refused', roomSlug('!!!') === '' && roomSlug('a') === '' && roomSlug('') === '');
 check('at most 32 characters, no trailing dash', roomSlug('x'.repeat(31) + ' y z').length <= 32 && !roomSlug('x'.repeat(31) + ' y z').endsWith('-'));
-check('the link is mix.html#lobby=<name>', roomUrl('https://zaomixz.vercel.app/', 'main-stage') === 'https://zaomixz.vercel.app/mix.html#lobby=main-stage');
+check('the link is /w/<name>', roomUrl('https://zaomixz.vercel.app/', 'main-stage') === 'https://zaomixz.vercel.app/w/main-stage');
 check('the page reads it, and refuses one that is not a lobby name', parseMixHash('#lobby=main-stage').lobby === 'main-stage' && parseMixHash('#lobby=Main Stage').lobby === '' && parseMixHash('#lobby=-x').lobby === '');
 check('the shown name drops markup characters', roomName('<b>Main</b> Stage') === 'bMain/b Stage');
 check('each lobby has its own relay topic', /^zaomixz\/lobby\/[0-9a-f]{32}$/.test(await roomTopic('main')) && (await roomTopic('main')) !== (await roomTopic('lounge')));
@@ -80,7 +80,7 @@ console.log('Two desks and one lobby, through the relay');
     const deskB = new LiveMixHost(() => [], { storage: store(), now: () => now, connect: async () => broker(), isPlaying: () => playingB, wait: settle });
 
     const a1 = await deskA.claimRoom('Main Stage');
-    check('a host claims a free lobby and gets its link', a1.ok && a1.room === 'main-stage' && a1.link.endsWith('#lobby=main-stage'));
+    check('a host claims a free lobby and gets its link', a1.ok && a1.room === 'main-stage' && a1.link.endsWith('/w/main-stage'));
     const topic = await roomTopic('main-stage');
     check('the claim is kept on the relay for pages that open later', (await readClaim(retained.get(topic), 'main-stage'))?.pub === deskA.lobby.pub);
 
@@ -133,7 +133,7 @@ console.log('A desk that cannot reach the relays does not claim');
 console.log('The desk\'s lobby box');
 check('the box asks for a name when no lobby is held', lobbyHtml(null).includes('id="dj-lobby-name"') && lobbyHtml(null).includes('id="dj-lobby-claim"'));
 const box = lobbyHtml({ room: 'main', name: '<img src=x onerror=1>' }, 'https://z');
-check('when held it shows the link and LET IT GO, the name escaped', box.includes('https://z/mix.html#lobby=main') && box.includes('id="dj-lobby-release"') && !box.includes('<img') && box.includes('&lt;img'));
+check('when held it shows the link and LET IT GO, the name escaped', box.includes('https://z/w/main') && box.includes('id="dj-lobby-release"') && !box.includes('<img') && box.includes('&lt;img'));
 check('the desk offers a new mix link', lobbyHtml(null).includes('id="dj-newmix"'));
 check('but not while it holds a lobby, and says why', !lobbyHtml({ room: 'main', name: 'Main' }).includes('id="dj-newmix"') && lobbyHtml({ room: 'main', name: 'Main' }).includes('Let go of the lobby first'));
 check('offline says why it will not claim', lobbyStatus({ ok: false, why: 'offline' }).includes('not safe to claim'));
