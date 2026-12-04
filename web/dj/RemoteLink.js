@@ -96,7 +96,7 @@ export function cleanCommand(raw) {
     }
 }
 
-// Commands that mean a person has their hands on the mix. They take the decks from DJ MixZ,
+// Commands that mean a person has their hands on the mix. They take the decks from DJ ZAO,
 // the same as touching the real controller does.
 export const HANDS_ON = new Set(['play', 'cue', 'crossfader', 'load']);
 // What a phone that is only watching may ask for: listen, share, and call in a request.
@@ -551,7 +551,7 @@ export class RemoteHost {
         try { this.dj.streamEvents?.emit?.('request.updated', requestData(r)); } catch (e) { /* the stream is optional */ }
     }
 
-    // Once a second: is a requested song on now, or over? With AUTO-PLAY REQUESTS on, DJ MixZ
+    // Once a second: is a requested song on now, or over? With AUTO-PLAY REQUESTS on, DJ ZAO
     // slots the oldest request in; otherwise requests wait for PLAY NEXT at the desk.
     _requestTick() {
         if (!this.relay) return;
@@ -565,7 +565,7 @@ export class RemoteHost {
         if (changed.length) this._renderRequests();
     }
 
-    // PLAY NEXT at the desk: DJ MixZ takes it as its next song, or it loads on the deck the
+    // PLAY NEXT at the desk: DJ ZAO takes it as its next song, or it loads on the deck the
     // room is not hearing, ready for the DJ to bring in.
     _playNext(r) {
         const mixz = this.dj.djMixz;
@@ -612,7 +612,7 @@ export class RemoteHost {
         const head = document.createElement('div'); head.className = 'remote-req-head'; head.textContent = 'REQUEST LINE';
         const auto = document.createElement('button'); auto.className = `btn-toolbar btn-sm${this.autoPlay ? ' active' : ''}`;
         auto.textContent = `AUTO-PLAY ${this.autoPlay ? 'ON' : 'OFF'}`;
-        auto.title = 'On: DJ MixZ plays listeners\' requests by itself, oldest first. Off: each waits for PLAY NEXT.';
+        auto.title = 'On: DJ ZAO plays listeners\' requests by itself, oldest first. Off: each waits for PLAY NEXT.';
         auto.onclick = () => this.setAutoPlay(!this.autoPlay);
         head.appendChild(auto);
         box.appendChild(head);

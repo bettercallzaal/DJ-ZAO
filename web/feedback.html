@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZAO MixZ Feedback</title>
-<meta name="description" content="Tell the ZAO MixZ team what works, what broke, and what you want next.">
+<title>DJ ZAO Feedback</title>
+<meta name="description" content="Tell the DJ ZAO team what works, what broke, and what you want next.">
 <style>
   :root { --bg: #0d0f14; --panel: #161a22; --text: #e8eaf0; --muted: #9aa3b5; --accent: #ffb020; --line: #262c38; --ok: #3ddc84; --bad: #ff5a5a; }
   * { box-sizing: border-box; }
@@ -35,11 +35,11 @@
 </head>
 <body>
 <header>
-  <h1>ZAO MixZ Feedback</h1>
+  <h1>DJ ZAO Feedback</h1>
   <a href="./">Back to the decks</a>
 </header>
 <main>
-  <p class="lead">What worked, what broke, what you want next. Every message goes straight to the people building MixZ. Rather chat? Join <a href="https://t.me/+WVf5XsztOMc4OGZk" target="_blank" rel="noopener" style="color:var(--accent)">ZM, the ZAO Music group on Telegram</a> or <a href="https://discord.gg/KgJM52Wu4d" target="_blank" rel="noopener" style="color:var(--accent)">Discord</a>.</p>
+  <p class="lead">What worked, what broke, what you want next. Every message goes straight to the people building DJ ZAO. Rather chat? Join <a href="https://t.me/+WVf5XsztOMc4OGZk" target="_blank" rel="noopener" style="color:var(--accent)">ZM, the ZAO Music group on Telegram</a> or <a href="https://discord.gg/KgJM52Wu4d" target="_blank" rel="noopener" style="color:var(--accent)">Discord</a>.</p>
 
   <form id="form" novalidate>
     <span class="label" id="kind-label">What is it about?</span>
@@ -83,7 +83,7 @@
   }));
   const device = () => `${navigator.platform || ''} ${/Mobi/.test(navigator.userAgent) ? 'phone' : 'computer'}, ${innerWidth}x${innerHeight}`.trim();
   const say = (t, cls = '') => { const n = document.getElementById('note'); n.textContent = t; n.className = `note ${cls}`; };
-  const text = () => [`ZAO MixZ feedback: ${kind}`, '', document.getElementById('message').value.trim(), '', document.getElementById('contact').value.trim() ? `From: ${document.getElementById('contact').value.trim()}` : '', nowPlaying ? `Playing: ${nowPlaying}` : '', `Device: ${device()}`].filter((l, i) => l || i < 4).join('\n');
+  const text = () => [`DJ ZAO feedback: ${kind}`, '', document.getElementById('message').value.trim(), '', document.getElementById('contact').value.trim() ? `From: ${document.getElementById('contact').value.trim()}` : '', nowPlaying ? `Playing: ${nowPlaying}` : '', `Device: ${device()}`].filter((l, i) => l || i < 4).join('\n');
   const showFallback = () => {
     const msg = document.getElementById('message').value.trim();
     document.getElementById('issue').href = `https://github.com/bettercallzaal/ZAOMixZ/issues/new?labels=feedback&title=${encodeURIComponent(`${kind}: ${msg.split('\n')[0].slice(0, 70)}`)}&body=${encodeURIComponent(text())}`;

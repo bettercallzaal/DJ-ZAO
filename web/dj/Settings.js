@@ -10,13 +10,13 @@ import { esc } from './Html.js';
 export const DJ_SETTINGS = [
     {
         id: 'auto-requests', key: 'mixz-auto-requests', label: 'Auto-play requests', safe: false,
-        hint: 'On: DJ MixZ plays listeners\' phone requests by itself, oldest first. Off: each one waits for you to tap PLAY NEXT. Chat requests always wait.',
+        hint: 'On: DJ ZAO plays listeners\' phone requests by itself, oldest first. Off: each one waits for you to tap PLAY NEXT. Chat requests always wait.',
         read: (get) => get('mixz-auto-requests') === 'on',
         apply: (dj, on) => dj.remote?.setAutoPlay?.(on),
     },
     {
         id: 'dead-air', key: 'mixz-deadair', label: 'Auto play on silence', safe: false,
-        hint: 'On: after 5 seconds of silence the desk hands the decks back to DJ MixZ, skips a dead song, or starts a SongChainn set.',
+        hint: 'On: after 5 seconds of silence the desk hands the decks back to DJ ZAO, skips a dead song, or starts a SongChainn set.',
         read: (get) => get('mixz-deadair') === 'on',
         apply: (dj, on) => dj.deadAir?.set?.(on),
     },

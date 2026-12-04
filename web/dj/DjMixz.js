@@ -1,4 +1,4 @@
-// DjMixz.js — DJ MixZ, the bot DJ.
+// DjMixz.js — DJ ZAO, the bot DJ.
 // Give it a playlist and a mood. It plans the whole set (which track when, so the energy
 // follows the mood and the keys and tempos sit together), then plays it: it chooses how to
 // move between every pair of tracks the way a working DJ would (long blend when they fit,
@@ -59,7 +59,7 @@ const KEY_COST = { same: 0, up1: 0, down1: 0.05, flip: 0.05, up2: 0.3, unknown: 
 
 // How well two tracks sit next to each other: keys, tempo, and not the same artist twice.
 // Lower is better. The set planner and the Flow Director (FlowDirector.js) both use it.
-// With `party`, a tempo gap of up to 16% costs little when the keys fit: DJ MixZ rides the tempo.
+// With `party`, a tempo gap of up to 16% costs little when the keys fit: DJ ZAO rides the tempo.
 export function joinCost(x, y, harmonic, party = false) {
     if (!x || !y) return 0;
     const g = tempoGap(x, y);
@@ -296,7 +296,7 @@ export class DjMixz {
         this._lastBuild = null;  // what the last set was built from, for endless and the phone
         this.b2b = 0;            // back to back: tracks per turn, 0 = off
         this._turn = 0;          // handovers done in the current turn
-        this.battle = false;     // contest: the room scores each round, DJ MixZ against the live DJ
+        this.battle = false;     // contest: the room scores each round, DJ ZAO against the live DJ
         this.score = { ai: 0, human: 0 };
         this.round = 1;
         this._voteOpen = false;
@@ -362,11 +362,11 @@ export class DjMixz {
         this._startClock();
         this.index = 0;
 
-        // DJ MixZ owns the queue while it plays: no auto-suggestions sneaking in.
+        // DJ ZAO owns the queue while it plays: no auto-suggestions sneaking in.
         if (!this._orig) this._orig = { fill: flow._autoFillQueue.bind(flow), trigger: flow._triggerTransition.bind(flow), done: flow.onTransitionComplete.bind(flow) };
         flow._autoFillQueue = () => {};
         flow._triggerTransition = () => {
-            if (this.human) return; // a person has the decks: DJ MixZ keeps its hands off
+            if (this.human) return; // a person has the decks: DJ ZAO keeps its hands off
             const next = this.plan[this.index + 1];
             if (!next) { this._finish(); return; }
             this._applyMove(next.move);
@@ -407,7 +407,7 @@ export class DjMixz {
         flow.start(this.plan[0].track);
         this._armNext();
         this._renderPlan();
-        this._say(`DJ MixZ is on. ${this.plan.length} tracks, ${MOODS.find((m) => m.id === this.mood)?.label} mood.`);
+        this._say(`DJ ZAO is on. ${this.plan.length} tracks, ${MOODS.find((m) => m.id === this.mood)?.label} mood.`);
         document.getElementById('djmixz-open')?.classList.add('live');
         const stopBtn = document.getElementById('djmixz-stop'); if (stopBtn) stopBtn.hidden = false;
         this.human = false; this._turn = 0;
@@ -566,7 +566,7 @@ export class DjMixz {
         if (flow && this._orig) { flow._autoFillQueue = this._orig.fill; flow._triggerTransition = this._orig.trigger; flow.onTransitionComplete = this._orig.done; flow.onTrackDropped = null; }
         if (this.running && this.battle && (this.score.ai || this.score.human)) {
             const { ai, human } = this.score;
-            this._say(ai === human ? `Contest over. It is a draw, ${ai} all.` : `Contest over. ${ai > human ? 'DJ MixZ' : 'The live DJ'} wins, ${Math.max(ai, human)} to ${Math.min(ai, human)}.`);
+            this._say(ai === human ? `Contest over. It is a draw, ${ai} all.` : `Contest over. ${ai > human ? 'DJ ZAO' : 'The live DJ'} wins, ${Math.max(ai, human)} to ${Math.min(ai, human)}.`);
         }
         this.running = false;
         this.human = false;
@@ -626,7 +626,7 @@ export class DjMixz {
             }
         }
         this._endAt = null; this._round = 0;
-        this._say('That was the set. DJ MixZ is off.');
+        this._say('That was the set. DJ ZAO is off.');
         this.stop();
     }
 
@@ -645,7 +645,7 @@ export class DjMixz {
     }
 
     // Whenever a deck has measured the tempo of a track that came without one, remember it.
-    // The more SongChainn music gets played, the better DJ MixZ plans with it.
+    // The more SongChainn music gets played, the better DJ ZAO plans with it.
     _learnTempos() {
         if (typeof window === 'undefined') return;
         setInterval(() => {
@@ -779,7 +779,7 @@ export class DjMixz {
         try { this.dj.autoTransition?.cancel?.(); } catch (e) { /* nothing running */ }
         // Also stops a handover still waiting on its song: it must not start a mix under the person
         flow?.cancelTransition();
-        this._say(why === 'turn' ? 'Your turn. Mix in your next track; DJ MixZ takes it back after.' : why === 'touch' ? 'You grabbed a control, so the decks are yours. DJ MixZ is standing by.' : 'The decks are yours. DJ MixZ is standing by.');
+        this._say(why === 'turn' ? 'Your turn. Mix in your next track; DJ ZAO takes it back after.' : why === 'touch' ? 'You grabbed a control, so the decks are yours. DJ ZAO is standing by.' : 'The decks are yours. DJ ZAO is standing by.');
         // In back to back, watch for the person finishing their mixes, then take the decks back.
         clearInterval(this._turnTimer);
         this._turnTimer = setInterval(() => {
@@ -796,7 +796,7 @@ export class DjMixz {
         this._renderPlan();
     }
 
-    // DJ MixZ picks up from whatever the person left playing and re-plans the rest around it.
+    // DJ ZAO picks up from whatever the person left playing and re-plans the rest around it.
     handBack() {
         if (!this.running || !this.human) return;
         const flow = this.dj.flowMode;
@@ -821,7 +821,7 @@ export class DjMixz {
             flow.queue = tail.map((p) => p.track);
         }
         this._armNext();
-        this._say(tail.length ? `DJ MixZ has the decks again. Next: ${tail[0].track.title}.` : 'DJ MixZ has the decks again, and the playlist is finished after this track.');
+        this._say(tail.length ? `DJ ZAO has the decks again. Next: ${tail[0].track.title}.` : 'DJ ZAO has the decks again, and the playlist is finished after this track.');
         this._renderBar();
         this._renderPlan();
     }
@@ -842,7 +842,7 @@ export class DjMixz {
         this.score[who] += 1;
         this.round += 1;
         this._voteOpen = false;
-        this._say(`Round to ${who === 'ai' ? 'DJ MixZ' : 'the live DJ'}. DJ MixZ ${this.score.ai}, live DJ ${this.score.human}.`);
+        this._say(`Round to ${who === 'ai' ? 'DJ ZAO' : 'the live DJ'}. DJ ZAO ${this.score.ai}, live DJ ${this.score.human}.`);
         this._renderBar();
     }
 
@@ -859,8 +859,8 @@ export class DjMixz {
         const next = this.plan[this.index + 1];
         const esc = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const turn = this.b2b ? `<span class="djmixz-bar-turn">${this._turn} of ${this.b2b} this turn</span>` : '';
-        const score = this.battle ? `<span class="djmixz-bar-score">ROUND ${this.round} <b>DJ MIXZ ${this.score.ai}</b> : <b>${this.score.human} LIVE DJ</b></span>` : '';
-        const votes = this.battle && this._voteOpen ? `<span class="djmixz-bar-vote">Who took round ${this.round}?<button class="djmixz-bar-btn vote" data-act="vote-ai">DJ MIXZ</button><button class="djmixz-bar-btn vote" data-act="vote-human">LIVE DJ</button></span>` : '';
+        const score = this.battle ? `<span class="djmixz-bar-score">ROUND ${this.round} <b>DJ ZAO ${this.score.ai}</b> : <b>${this.score.human} LIVE DJ</b></span>` : '';
+        const votes = this.battle && this._voteOpen ? `<span class="djmixz-bar-vote">Who took round ${this.round}?<button class="djmixz-bar-btn vote" data-act="vote-ai">DJ ZAO</button><button class="djmixz-bar-btn vote" data-act="vote-human">LIVE DJ</button></span>` : '';
         const adv = this._advise();
         this._announceAdvice(adv);
         const busy = this._busy();
@@ -873,8 +873,8 @@ export class DjMixz {
         const swaps = adv && !busy ? adv.alts.map((a, i) => `<button class="djmixz-bar-btn swap${a.better ? ' better' : ''}" data-act="swap" data-i="${i}" title="${esc(a.reasons.join(', '))}">${a.better ? 'BETTER FIT: ' : 'OR: '}${esc(a.track.title)}</button>`).join('') : '';
         bar.classList.toggle('human', this.human);
         bar.innerHTML = this.human
-            ? `<span class="djmixz-bar-who">YOU HAVE THE DECKS</span><span class="djmixz-bar-next">DJ MixZ is standing by</span>${turn}${score}<button class="djmixz-bar-btn" data-act="back">HAND BACK TO DJ MIXZ</button>`
-            : `<span class="djmixz-bar-who">DJ MIXZ IS MIXING</span><span class="djmixz-bar-clock" id="djmixz-clock" hidden></span><span class="djmixz-bar-next">${next ? 'next: ' + esc(next.track.title) + ', ' + esc(next.move?.type.replace('-', ' ')) : 'last track'}</span>${why}${swaps}${picks}${turn}${score}${votes}<button class="djmixz-bar-btn" data-act="take">TAKE OVER</button>`;
+            ? `<span class="djmixz-bar-who">YOU HAVE THE DECKS</span><span class="djmixz-bar-next">DJ ZAO is standing by</span>${turn}${score}<button class="djmixz-bar-btn" data-act="back">HAND BACK TO DJ ZAO</button>`
+            : `<span class="djmixz-bar-who">DJ ZAO IS MIXING</span><span class="djmixz-bar-clock" id="djmixz-clock" hidden></span><span class="djmixz-bar-next">${next ? 'next: ' + esc(next.track.title) + ', ' + esc(next.move?.type.replace('-', ' ')) : 'last track'}</span>${why}${swaps}${picks}${turn}${score}${votes}<button class="djmixz-bar-btn" data-act="take">TAKE OVER</button>`;
     }
 
     // ── Panel ──────────────────────────────────────────────────
@@ -885,8 +885,8 @@ export class DjMixz {
         const open = document.createElement('button');
         open.id = 'djmixz-open';
         open.className = 'btn-toolbar djmixz-open';
-        open.title = 'DJ MixZ plays your playlist as a full set';
-        open.innerHTML = '<span class="djmixz-dot"></span>DJ MIXZ<span class="djmixz-pro">PRO</span><span class="djmixz-clock" id="djmixz-open-clock" hidden></span>';
+        open.title = 'DJ ZAO plays your playlist as a full set';
+        open.innerHTML = '<span class="djmixz-dot"></span>DJ ZAO<span class="djmixz-pro">PRO</span><span class="djmixz-clock" id="djmixz-open-clock" hidden></span>';
         const anchor = document.getElementById('flow-toggle-btn');
         if (anchor) anchor.insertAdjacentElement('beforebegin', open); else bar.appendChild(open);
 
@@ -950,7 +950,7 @@ export class DjMixz {
         panel.className = 'djmixz-panel hidden';
         panel.innerHTML = `
             <div class="djmixz-head">
-                <div><div class="djmixz-title">DJ MixZ</div><div class="djmixz-sub">Hand it a playlist and a mood. It plans the set and mixes it.</div></div>
+                <div><div class="djmixz-title">DJ ZAO</div><div class="djmixz-sub">Hand it a playlist and a mood. It plans the set and mixes it.</div></div>
                 <button class="btn-mini" id="djmixz-close" aria-label="Close">X</button>
             </div>
             <button class="djmixz-btn djmixz-quick" id="djmixz-sc">MIX SONGCHAINN NOW</button>
@@ -975,7 +975,7 @@ export class DjMixz {
             <label class="djmixz-label" for="djmixz-length">Session length</label>
             <select id="djmixz-length" class="toolbar-select djmixz-select"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="1440">24 hours: loops the crate, reshuffled every round</option><option value="0">Everything it has</option></select>
             <label class="djmixz-label" for="djmixz-b2b">Back to back with a live DJ</label>
-            <select id="djmixz-b2b" class="toolbar-select djmixz-select"><option value="0" selected>Off. DJ MixZ plays the whole set</option><option value="1">Trade every track: one each</option><option value="2">Trade every 2 tracks</option><option value="3">Trade every 3 tracks</option><option value="b1">Contest: one track each, the room scores every round</option><option value="b2">Contest: two tracks each, the room scores every round</option></select>
+            <select id="djmixz-b2b" class="toolbar-select djmixz-select"><option value="0" selected>Off. DJ ZAO plays the whole set</option><option value="1">Trade every track: one each</option><option value="2">Trade every 2 tracks</option><option value="3">Trade every 3 tracks</option><option value="b1">Contest: one track each, the room scores every round</option><option value="b2">Contest: two tracks each, the room scores every round</option></select>
             <div class="djmixz-actions">
                 <button class="djmixz-btn" id="djmixz-build">BUILD THE SET</button>
                 <button class="djmixz-btn djmixz-go" id="djmixz-start" disabled>START</button>
@@ -1171,7 +1171,7 @@ export class DjMixz {
         panel.querySelector('#djmixz-stop').addEventListener('click', () => { this.stop(); this.dj.flowMode?.disable(); panel.querySelector('#djmixz-stop').hidden = true; this._say('Stopped. The decks are yours.'); });
     }
 
-    // DJ MixZ adds sounds of its own (horn, siren, sweeps, drops, rewind) only where the DJ keeps
+    // DJ ZAO adds sounds of its own (horn, siren, sweeps, drops, rewind) only where the DJ keeps
     // a local board (board.local.json). Zaal's and the public app play music only (Zaal, 22 Oct).
     _fxOn() { return !!this.dj.soundBoard?.local; }
 

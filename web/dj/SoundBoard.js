@@ -1,5 +1,5 @@
 // SoundBoard.js — the DJ's FX board: real samples (air horns, vocal drops, sweeps and hits) on
-// pads, one tap away in manual mixing and while DJ MixZ runs the set. DJ MixZ draws from the
+// pads, one tap away in manual mixing and while DJ ZAO runs the set. DJ ZAO draws from the
 // same pads on its own (PartyFX asks the board first, its built-in sounds are the fallback).
 // The pads come from data/fx/board.json, made by MixZ-Local/cut-fx.mjs from the DJ's packs:
 //   { pads: [{ id, file, label, group: 'horn' | 'vocal' | 'fx', words, seconds }] }
@@ -79,7 +79,7 @@ export class SoundBoard {
 
     stopAll() { for (const s of this._playing) { try { s.stop(); } catch (e) { /* done */ } } this._playing.clear(); }
 
-    // Fire one from a group (what DJ MixZ calls). Returns the pad, or null when the board has none.
+    // Fire one from a group (what DJ ZAO calls). Returns the pad, or null when the board has none.
     fire(group, opts) {
         const pad = pickPad(this.pads, group, this._last[group]);
         if (!pad) return null;

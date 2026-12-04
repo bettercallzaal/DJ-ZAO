@@ -1,5 +1,5 @@
 /* ================================================================
-   ZAO MixZ skin
+   DJ ZAO skin
    Loaded after styles.css. A hardware-console look for the main screen:
    each deck is a platter beside its transport under a wide waveform,
    the mixer is two channel faders side by side over the crossfader,
@@ -565,7 +565,7 @@ body.pro-mode .toolbar-select { height: 30px; border-radius: 8px; background: #1
 }
 /* The mixer's spare room under the crossfader: a quiet brand plate */
 .mixer::after {
-    content: "ZAO MixZ"; grid-column: 1 / -1; align-self: end; justify-self: center;
+    content: "DJ ZAO"; grid-column: 1 / -1; align-self: end; justify-self: center;
     font-family: var(--font-display); font-weight: 800; font-size: 0.62rem; letter-spacing: 0.34em;
     color: var(--mz-dim); opacity: 0.6; padding-top: 4px;
 }
@@ -574,7 +574,7 @@ body.pro-mode .toolbar-select { height: 30px; border-radius: 8px; background: #1
 #dj-app { grid-template-columns: minmax(0, 1fr); max-width: 100vw; overflow-x: clip; }
 .top-bar, .decks-row, .switch-pad, .library { min-width: 0; max-width: 100%; }
 
-/* ── DJ MixZ, the bot DJ ────────────────────────────────────── */
+/* ── DJ ZAO, the bot DJ ────────────────────────────────────── */
 .djmixz-open { display: inline-flex; align-items: center; gap: 8px; color: var(--mz-text); border-color: rgba(43, 255, 154, 0.45); }
 .djmixz-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mz-dim); }
 .djmixz-open.live .djmixz-dot { background: var(--mz-play); box-shadow: 0 0 12px var(--mz-play); }
@@ -636,7 +636,7 @@ body.pro-mode .toolbar-select { height: 30px; border-radius: 8px; background: #1
 .djmixz-name::before { content: counter(set) ". "; color: var(--mz-dim); font-family: var(--font-mono); font-weight: 400; }
 .djmixz-meta { font-size: 0.74rem; color: var(--mz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── DJ MixZ live strip: who has the decks, and the handover button ── */
+/* ── DJ ZAO live strip: who has the decks, and the handover button ── */
 .djmixz-bar {
     position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 8900;
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
@@ -684,7 +684,7 @@ body.pro-mode .toolbar-select { height: 30px; border-radius: 8px; background: #1
 /* A dot on the ZAO tab when new uploads have come in */
 .zao-crate-tab.has-new::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--mz-play); box-shadow: 0 0 10px var(--mz-play); vertical-align: middle; }
 
-/* DJ MixZ: the one-press SongChainn set */
+/* DJ ZAO: the one-press SongChainn set */
 .djmixz-quick { flex: none; width: 100%; height: 48px; color: #05060a; background: linear-gradient(180deg, #8dffca, var(--mz-play)); border-color: var(--mz-play); font-size: 0.86rem; }
 .djmixz-quick-hint { font-size: 0.78rem; color: var(--mz-muted); margin-top: -4px; }
 
@@ -977,7 +977,7 @@ body.pro-mode #pro-mode-toggle { height: 34px; padding: 3px; }
 .flow-show-pill[hidden] { display: none; }
 .flow-show-pill::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2ee59d; margin-right: 8px; vertical-align: middle; box-shadow: 0 0 8px #2ee59d; }
 
-/* DJ MixZ party FX pad */
+/* DJ ZAO party FX pad */
 .djmixz-fx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .djmixz-fx button { height: 38px; border-radius: 9px; border: 1px solid var(--mz-line-hi); background: var(--mz-inset); color: var(--mz-text); font-weight: 800; font-size: 0.72rem; letter-spacing: 0.08em; cursor: pointer; }
 .djmixz-fx button:hover { border-color: #f5a623; color: #ffd27a; }
@@ -989,7 +989,7 @@ body.pro-mode #pro-mode-toggle { height: 34px; padding: 3px; }
 .djmixz-artists-tools button { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--mz-line-hi); background: var(--mz-panel); color: var(--mz-text); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; cursor: pointer; }
 .djmixz-artists-tools button:hover { border-color: var(--mz-a); color: var(--mz-a); }
 
-/* FX board: the DJ's samples on pads, in manual and DJ MixZ mode alike */
+/* FX board: the DJ's samples on pads, in manual and DJ ZAO mode alike */
 .btn-fxboard { border-color: #f5a623 !important; color: #ffd27a !important; }
 .fxboard { position: fixed; right: 12px; top: 64px; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 90px); overflow: auto; z-index: 60; background: var(--mz-panel, #121419); border: 1px solid var(--mz-line-hi, #2a2f3a); border-radius: 14px; padding: 12px 14px 16px; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
 .fxboard.hidden { display: none; }
@@ -1009,7 +1009,7 @@ body.pro-mode #pro-mode-toggle { height: 34px; padding: 3px; }
 .djmixz-fx .djmixz-fx-board { grid-column: 1 / -1; border-color: #f5a623; color: #ffd27a; }
 @media (max-width: 640px) { .fxboard { right: 8px; left: 8px; width: auto; top: 56px; } .fxboard-pads { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* DJ MixZ session countdown */
+/* DJ ZAO session countdown */
 .djmixz-clock { font-variant-numeric: tabular-nums; font-size: .68rem; font-weight: 800; letter-spacing: .04em; color: #ffd27a; margin-left: 6px; }
 .djmixz-bar-clock { font-variant-numeric: tabular-nums; font-weight: 800; color: #ffd27a; margin: 0 10px; white-space: nowrap; }
 
@@ -1029,7 +1029,7 @@ body:not(.pro-mode) .top-bar .switch-mini { display: flex; }
 .switch-mini-btn.miss { border-color: #ff5a5a; color: #ff5a5a; }
 @media (max-width: 900px) { body:not(.pro-mode) .top-bar .switch-mini { display: none; } }
 
-/* DJ MixZ workflows: recipe chips and the builder */
+/* DJ ZAO workflows: recipe chips and the builder */
 .djmixz-wf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .djmixz-wf-chip { position: relative; padding-right: 44px; }
 .djmixz-wf-edit { position: absolute; right: 8px; top: 8px; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mz-muted); border: 1px solid var(--mz-line); border-radius: 6px; padding: 2px 6px; }
@@ -1079,7 +1079,7 @@ body:not(.pro-mode) .top-bar #flow-toggle-btn { padding: 10px 26px; font-size: 0
 .sw-update-banner.compact { left: auto !important; right: 12px !important; bottom: 12px !important; transform: none !important; padding: 6px 10px !important; font-size: 0.68rem !important; opacity: 0.85; }
 .sw-update-banner.compact button { padding: 4px 8px !important; font-size: 0.62rem !important; }
 
-/* HOOK HOP beside DJ MIXZ: magenta, lit when on */
+/* HOOK HOP beside DJ ZAO: magenta, lit when on */
 .top-bar .hookhop-btn { color: #ff5fa2; border: 1.5px solid rgba(255, 95, 162, 0.55); background: rgba(5, 6, 10, 0.85); font-weight: 800; letter-spacing: 0.08em; margin-left: 6px; }
 .top-bar .hookhop-btn.active { background: #ff5fa2; color: #05060a; box-shadow: 0 0 14px rgba(255, 95, 162, 0.5); }
 .top-bar .wavewarz-btn { color: #39d0ff; border: 1.5px solid rgba(57, 208, 255, 0.55); background: rgba(5, 6, 10, 0.85); font-weight: 800; letter-spacing: 0.08em; margin-left: 6px; }
@@ -1163,7 +1163,7 @@ body.stream-view.stream-admin #stream-view .sv-lobby-status { display: block; }
    Tidy top bar, SIMPLE view (Zaal, 6 Nov: "Tbh too many buttons", "UI is kinda jankc",
    "Can u organize it all more"). One row: what plays on the left, where it goes in the
    middle, the tools on the right, MASTER at the end. One look for every button; colour only
-   on the one that is on. The 8 NEXT TRACK picks live in PRO (DJ MIXZ picks the next song in
+   on the one that is on. The 8 NEXT TRACK picks live in PRO (DJ ZAO picks the next song in
    SIMPLE). Nothing is deleted: PRO shows everything as before.
    ================================================================ */
 body:not(.pro-mode) .top-bar { flex-wrap: nowrap; min-height: 56px; padding: 8px 16px; gap: 10px; }

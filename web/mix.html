@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#07080c">
-    <title>The mix, on ZAO MixZ</title>
+    <title>The mix, on DJ ZAO</title>
     <meta name="description" content="Every song from this set, in order, with a link to each one. Press play to hear it again.">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/remote-192.png">
     <style>
@@ -52,18 +52,18 @@
 </head>
 <body>
     <header>
-        <div class="brand">ZAO <span>MixZ</span></div>
+        <div class="brand">DJ <span>ZAO</span></div>
         <h1 id="name">The mix</h1>
         <div class="sub" id="sub"></div>
         <div class="chips" id="chips"></div>
         <div class="actions">
             <button class="go" id="play-all">PLAY THE MIX</button>
             <button class="ghost" id="copy">COPY THIS LINK</button>
-            <button class="ghost" id="mixz-link">OPEN ZAO MIXZ</button>
+            <button class="ghost" id="mixz-link">OPEN DJ ZAO</button>
         </div>
     </header>
     <ol id="list"><li class="empty" style="display:block">Reading the set</li></ol>
-    <footer>Every song here plays from where its artist put it: SongChainn or Audius. Open a song to follow the artist. Mixed live on <a href="/">ZAO MixZ</a>.</footer>
+    <footer>Every song here plays from where its artist put it: SongChainn or Audius. Open a song to follow the artist. Mixed live on <a href="/">DJ ZAO</a>.</footer>
 
     <div class="bar hidden" id="bar">
         <div class="in">
@@ -114,7 +114,7 @@
             const when = mix.d ? new Date(mix.d + 'Z') : null;
             const dateText = when && !isNaN(when) ? when.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
             $('name').textContent = mix.n || `The mix${dateText ? ', ' + dateText : ''}`;
-            document.title = `${$('name').textContent} · ZAO MixZ`;
+            document.title = `${$('name').textContent} · DJ ZAO`;
             $('sub').textContent = [mix.dj ? `Mixed by ${mix.dj}` : '', mix.n && dateText ? dateText : ''].filter(Boolean).join(' · ');
             const len = mixLength(mix);
             const live = hash.live && heardAt && isLiveNow(signedAt);
@@ -148,7 +148,7 @@
             player.play().catch(() => {});
             $('bar').classList.remove('hidden');
             $('bar-title').textContent = t.title; $('bar-artist').textContent = t.artist;
-            nowPlaying({ title: t.title, artist: t.artist, album: $('name').textContent || 'ZAO MixZ', art: t.art });
+            nowPlaying({ title: t.title, artist: t.artist, album: $('name').textContent || 'DJ ZAO', art: t.art });
             draw();
         };
         // Songs added while one plays are picked up here: the list is read again at each step
@@ -174,7 +174,7 @@
             if (u.mix.t.length) show(u.mix); else { header(u.mix); say('The DJ is on. The first song shows here when it plays.'); }
         };
         if (!snapshot && !hash.live && !hash.lobby) {
-            say('This link is not a mix. Ask the DJ for the link again, or open ZAO MixZ and press SHARE THE MIX.');
+            say('This link is not a mix. Ask the DJ for the link again, or open DJ ZAO and press SHARE THE MIX.');
             $('play-all').disabled = true;
         } else {
             $('play-all').disabled = true;

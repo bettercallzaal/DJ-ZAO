@@ -2,7 +2,7 @@
 //
 // docs/STREAM-EVENTS.md, agent.recommendation: a pick appears among the Flow Director's picks,
 // labelled with the agent's name, and nothing plays until a person taps it. An agent may pick
-// only a song left in the running DJ MixZ set (it asks the desk for that list), so a pick never
+// only a song left in the running DJ ZAO set (it asks the desk for that list), so a pick never
 // brings in a file or a link. Tapping it is the same SWAP a person makes, refused during a
 // handover. The DJ grants the 'next' permission per agent; it starts off.
 //

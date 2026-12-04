@@ -23,7 +23,7 @@ check('nowPlaying sets title, artist, album', nowPlaying({ title: 'Lighthouse', 
     && session.metadata.title === 'Lighthouse' && session.metadata.artist === 'S.R. Chappell' && session.metadata.album === 'The mix');
 check('https artwork is passed through', (nowPlaying({ title: 'a', art: 'https://x.test/a.jpg' }), session.metadata.artwork.length === 1 && session.metadata.artwork[0].src === 'https://x.test/a.jpg'));
 check('non-https artwork is dropped', (nowPlaying({ title: 'a', art: 'blob:abc' }), session.metadata.artwork.length === 0));
-check('empty title falls back to ZAO MixZ', (nowPlaying({}), session.metadata.title === 'ZAO MixZ'));
+check('empty title falls back to DJ ZAO', (nowPlaying({}), session.metadata.title === 'DJ ZAO'));
 check('long title is cut to 120', (nowPlaying({ title: 'x'.repeat(300) }), session.metadata.title.length === 120));
 check('playbackState is set', playbackState('playing') === true && session.playbackState === 'playing');
 
@@ -39,7 +39,7 @@ check('no MediaMetadata: nowPlaying returns false', nowPlaying({ title: 'x' }) =
 
 
 // 4. The pages that play: each one hands the song to the lock screen when it starts a track.
-// (The shared-mix page once imported nowPlaying and never called it, so the widget read 'ZAO MixZ' with no song.)
+// (The shared-mix page once imported nowPlaying and never called it, so the widget read 'DJ ZAO' with no song.)
 const { readFileSync } = await import('node:fs');
 const here = new URL('.', import.meta.url);
 const mixPage = readFileSync(new URL('../mix.html', here), 'utf8');

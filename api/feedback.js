@@ -29,7 +29,7 @@ function clean(body) {
 
 function asText(f) {
     return [
-        `ZAO MixZ feedback: ${f.kind}`,
+        `DJ ZAO feedback: ${f.kind}`,
         '',
         f.message,
         '',

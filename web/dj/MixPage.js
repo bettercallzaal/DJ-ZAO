@@ -190,7 +190,7 @@ export async function resolveTracks(mix, fetchFn = fetch, siteBase = '/') {
             for (const t of sc) {
                 const r = byId.get(scId(t.id));
                 if (!r) { t.title = 'A SongChainn song that is no longer public'; continue; }
-                if (!scAllowed(r.artist_name) || offAirTrack({ title: r.title, artist: r.artist_name })) { t.title = 'A song that does not play on ZAO MixZ'; t.stream = null; continue; }
+                if (!scAllowed(r.artist_name) || offAirTrack({ title: r.title, artist: r.artist_name })) { t.title = 'A song that does not play on DJ ZAO'; t.stream = null; continue; }
                 t.title = cleanTitle(r.title, r.artist_name); t.artist = r.artist_name || ''; t.art = r.cover_art_url || null; t.stream = r.audio_url || null; t.page = 'https://songchainn.xyz';
             }
         } catch (e) { for (const t of sc) t.title = t.title || 'SongChainn song (could not be read right now)'; }
@@ -203,7 +203,7 @@ export async function resolveTracks(mix, fetchFn = fetch, siteBase = '/') {
             try {
                 const d = (await (await fetchFn(`${host}/v1/tracks/${encodeURIComponent(t.id)}?app_name=${AUDIUS_APP}`)).json()).data;
                 if (!d) { t.title = 'An Audius track that is no longer there'; return; }
-                if (offAirTrack({ title: d.title, artist: d.user?.name })) { t.title = 'A song that does not play on ZAO MixZ'; t.stream = null; return; }
+                if (offAirTrack({ title: d.title, artist: d.user?.name })) { t.title = 'A song that does not play on DJ ZAO'; t.stream = null; return; }
                 t.title = cleanTitle(d.title, d.user?.name); t.artist = d.user?.name || ''; t.art = d.artwork?.['150x150'] || null;
                 t.stream = `${host}/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=${AUDIUS_APP}`; t.page = audiusPage(d.permalink);
             } catch (e) { t.title = t.title || 'Audius track (could not be read right now)'; }

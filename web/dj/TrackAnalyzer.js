@@ -1,10 +1,10 @@
 // TrackAnalyzer.js — tempo and key for every song in the ZAO crate, found once and kept.
-// SongChainn sends no tempo or key, so DJ MixZ could not tell a slow song from a fast one or a
+// SongChainn sends no tempo or key, so DJ ZAO could not tell a slow song from a fast one or a
 // clash from a match. This walks the crate in the background, one song at a time, through the
 // app's own detector (BpmDetector, which keeps every result in IndexedDB), and writes what it
 // finds onto the songs, so planning uses it. A song is analyzed once, ever: after that its
 // tempo and key come back from storage at start-up in a moment.
-// Songs DJ MixZ is about to plan with (picked artists, a party set) jump the queue.
+// Songs DJ ZAO is about to plan with (picked artists, a party set) jump the queue.
 
 const PAUSE_MS = 1200;   // between songs, so the decks and the network keep the room
 const BUSY_MS = 4000;    // wait while a deck is busy analyzing its own song
@@ -17,7 +17,7 @@ export class TrackAnalyzer {
         this.done = new Set();
         this.running = false;
         this.allowDownloads = false; // true would fetch every song to analyze it: off, it eats mobile data
-        this.urgent = new Set(); // ids DJ MixZ is about to plan with: these run even on air
+        this.urgent = new Set(); // ids DJ ZAO is about to plan with: these run even on air
         this.onUpdate = null;  // (known, total) after each song
     }
 
@@ -30,7 +30,7 @@ export class TrackAnalyzer {
         return { known: all.filter((t) => t.bpm && t.key).length, total: all.length };
     }
 
-    // Put these songs at the front of the queue (DJ MixZ calls this before it plans).
+    // Put these songs at the front of the queue (DJ ZAO calls this before it plans).
     prioritize(tracks) {
         const ids = new Set((tracks || []).map((t) => t.id));
         const front = this._tracks().filter((t) => ids.has(t.id) && !(t.bpm && t.key) && !this.done.has(t.id));
@@ -90,7 +90,7 @@ export class TrackAnalyzer {
         try { return !!(await d?._getFromDB?.(`track:${t.id}`)); } catch (e) { return false; }
     }
 
-    // Write a result onto every copy of the song the app holds, and teach DJ MixZ its tempo.
+    // Write a result onto every copy of the song the app holds, and teach DJ ZAO its tempo.
     apply(id, r) {
         if (!r) return;
         const bpm = r.bpm && r.bpm > 50 && r.bpm < 220 ? Math.round(r.bpm * 10) / 10 : null;

@@ -9,7 +9,7 @@
 
 export const ARCHIVED = [
     // Top bar
-    { sel: '#flow-toggle-btn', what: 'AUTO MIX', why: 'DJ MIXZ does the same and more' },
+    { sel: '#flow-toggle-btn', what: 'AUTO MIX', why: 'DJ ZAO does the same and more' },
     { sel: '#travel-mode-btn', what: 'TRAVEL', why: 'phone use goes through PHONE now' },
     { sel: '#four-deck-toggle', what: '4 DECK', why: 'decks C and D were never finished' },
     { sel: '#install-btn', what: 'INSTALL', why: 'not needed to mix' },
@@ -27,7 +27,7 @@ export const ARCHIVED = [
     { sel: '#viz-toggle', what: 'VIZ', why: 'visualizer, not needed to mix' },
     { sel: '#viz-mode', what: 'BARS', why: 'visualizer style' },
     { sel: '#rgb-toggle', what: 'RGB', why: 'waveform colours' },
-    { sel: '#suggest-toggle', what: 'SUGGEST', why: 'DJ MIXZ picks the next song' },
+    { sel: '#suggest-toggle', what: 'SUGGEST', why: 'DJ ZAO picks the next song' },
     { sel: '#plugins-btn', what: 'PLUGINS', why: 'no plugins exist' },
     { sel: '#stream-chat-toggle', what: 'CHAT', why: 'stream chat panel, not wired to a stream' },
     { sel: '#obs-setup-btn', what: 'OBS', why: 'OBS overlay setup, for ZAO Stream later' },

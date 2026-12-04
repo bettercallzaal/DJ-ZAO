@@ -1,7 +1,7 @@
 // remote.js — the phone side of MixZ Remote
 // Opens from the link or QR code shown by PHONE on the desktop. Connects straight to that
 // desktop, draws the set five times a second, and sends taps and slides back. The STREAM tab
-// runs DJ MixZ on the desk from here, and LISTEN brings the sound to the phone.
+// runs DJ ZAO on the desk from here, and LISTEN brings the sound to the phone.
 
 import { validToken, Relay, loadPeer, ICE_SERVERS } from './dj/RemoteLink.js';
 import { PlayAlong } from './dj/PlayAlong.js';
@@ -107,11 +107,11 @@ async function connect() {
 let askedSince = Date.now();
 function watch() {
     if (ready && Date.now() - lastState > 5000) {
-        gate('Lost the decks', 'Is ZAO MixZ still open on the computer? This page keeps trying.');
+        gate('Lost the decks', 'Is DJ ZAO still open on the computer? This page keeps trying.');
         status('Reconnecting');
         askedSince = Date.now();
     } else if (!ready && relay?.online && $('status').textContent === 'Looking for the desk' && Date.now() - askedSince > 8000) {
-        gate('Your decks are not online', 'Open ZAO MixZ on the computer and switch PHONE on. This page keeps trying. Or mix right here on the phone:');
+        gate('Your decks are not online', 'Open DJ ZAO on the computer and switch PHONE on. This page keeps trying. Or mix right here on the phone:');
         offerPhoneMix();
     }
 }
@@ -174,7 +174,7 @@ function draw() {
     $('mute-btn').classList.toggle('on', !(state.master > 0.01));
     for (const d of ['A', 'B']) if (!held[`vol-${d}`]) $(`vol-${d}`).value = Math.round(state.vol[d] * 1000);
 
-    // STREAM tab: what the room hears, and DJ MixZ
+    // STREAM tab: what the room hears, and DJ ZAO
     const m = state.mixz || {};
     const liveDeck = state.live_deck;
     const s = liveDeck ? state[liveDeck] : null;
@@ -193,7 +193,7 @@ function draw() {
     $('agents-btn').style.display = ag && (ag.n || ag.muted) ? '' : 'none';
     $('agents-btn').textContent = ag?.muted ? 'UNMUTE AGENTS' : `MUTE AGENTS (${ag?.n || 0})`;
     $('nav-stream').classList.toggle('air', !!state.live);
-    $('mixz-pill').textContent = !m.running ? 'DJ MIXZ OFF' : m.human ? 'YOU HAVE THE DECKS' : `DJ MIXZ ${MOOD_NAMES[m.mood] || ''}${m.endless ? ' · ENDLESS' : ''}`;
+    $('mixz-pill').textContent = !m.running ? 'DJ ZAO OFF' : m.human ? 'YOU HAVE THE DECKS' : `DJ ZAO ${MOOD_NAMES[m.mood] || ''}${m.endless ? ' · ENDLESS' : ''}`;
     $('st-stop').classList.toggle('hidden', !m.running);
     $('st-skip').classList.toggle('hidden', !m.running);
     $('st-start').textContent = m.running ? 'RESTART WITH THESE SETTINGS' : 'START THE STREAM';
@@ -214,15 +214,15 @@ function draw() {
     }
     $('st-deadair').classList.toggle('on', !!state.deadair);
     $('st-deadair').querySelector('b').textContent = state.deadair ? 'ON' : 'OFF';
-    $('mixz-say').textContent = !m.running ? 'DJ MixZ is off. Pick the music and a mood, then START: it builds the set and plays it on the desk while you are away.'
-        : m.human ? 'You have the decks. DJ MixZ is watching and takes over again on HAND BACK.'
-            : `DJ MixZ is mixing ${m.total} tracks${m.minutes ? ` for about ${m.minutes} minutes` : ''}. ${m.endless ? 'When the set ends it builds the next one by itself.' : 'When the set ends it stops.'}`;
+    $('mixz-say').textContent = !m.running ? 'DJ ZAO is off. Pick the music and a mood, then START: it builds the set and plays it on the desk while you are away.'
+        : m.human ? 'You have the decks. DJ ZAO is watching and takes over again on HAND BACK.'
+            : `DJ ZAO is mixing ${m.total} tracks${m.minutes ? ` for about ${m.minutes} minutes` : ''}. ${m.endless ? 'When the set ends it builds the next one by itself.' : 'When the set ends it stops.'}`;
     drawBoard(state.req);
 }
 function drawTracks(list) {
     const box = $('tracks');
     box.textContent = '';
-    if (!list.length) { box.textContent = trackSrc === 'songchainn' ? 'SongChainn has not been read on the desk yet. Open the ZAO tab there once, or start DJ MixZ from the STREAM tab.' : trackSrc === 'jango' ? "Jango UU's songs did not load from Audius on the desk. Try again in a moment." : trackSrc === 'house' ? 'The HOUSE set did not load from Audius on the desk. Try again in a moment.' : 'Nothing here.'; return; }
+    if (!list.length) { box.textContent = trackSrc === 'songchainn' ? 'SongChainn has not been read on the desk yet. Open the ZAO tab there once, or start DJ ZAO from the STREAM tab.' : trackSrc === 'jango' ? "Jango UU's songs did not load from Audius on the desk. Try again in a moment." : trackSrc === 'house' ? 'The HOUSE set did not load from Audius on the desk. Try again in a moment.' : 'Nothing here.'; return; }
     for (const t of list) {
         const row = document.createElement('div'); row.className = 'track';
         const info = document.createElement('div');
@@ -255,7 +255,7 @@ function showMixLink(msg) {
     const copy = document.createElement('button'); copy.textContent = 'COPY'; copy.style.cssText = 'min-height:36px;padding:0 12px;font-size:.7rem;margin-left:8px';
     copy.onclick = () => { navigator.clipboard?.writeText(msg.url).then(() => { copy.textContent = 'COPIED'; }).catch(() => {}); };
     box.append(copy);
-    if (navigator.share) { const sh = document.createElement('button'); sh.textContent = 'SEND'; sh.style.cssText = 'min-height:36px;padding:0 12px;font-size:.7rem;margin-left:8px'; sh.onclick = () => navigator.share({ title: 'The mix on ZAO MixZ', url: msg.url }).catch(() => {}); box.append(sh); }
+    if (navigator.share) { const sh = document.createElement('button'); sh.textContent = 'SEND'; sh.style.cssText = 'min-height:36px;padding:0 12px;font-size:.7rem;margin-left:8px'; sh.onclick = () => navigator.share({ title: 'The mix on DJ ZAO', url: msg.url }).catch(() => {}); box.append(sh); }
 }
 
 // ── Wiring ──
@@ -428,7 +428,7 @@ function startTape(r) {
         if (!blob.size) { $('req-say').textContent = 'The tape came out empty. Is the sound on?'; return; }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `MixZ tape - ${r.title.replace(/[\\/:*?"<>|]/g, '')}.${(rec.mimeType || '').includes('mp4') ? 'm4a' : 'webm'}`;
+        a.download = `DJ ZAO tape - ${r.title.replace(/[\\/:*?"<>|]/g, '')}.${(rec.mimeType || '').includes('mp4') ? 'm4a' : 'webm'}`;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
         $('req-say').textContent = 'Taped. It is saved on this phone.';
@@ -506,6 +506,6 @@ let wake = null;
 async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch (e) { /* not allowed */ } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ready) keepAwake(); });
 
-new Install({ button: $('install-btn'), sheet: $('install-sheet'), appName: 'ZAO MixZ Remote' });
+new Install({ button: $('install-btn'), sheet: $('install-sheet'), appName: 'DJ ZAO Remote' });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 if (role === 'dj' || role === 'viewer') { setRole(role); connect(); } else if (validToken(token)) askRole(); else connect();

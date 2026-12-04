@@ -1,13 +1,13 @@
-# ZAO MixZ
+# DJ ZAO
 
-ZAO MixZ is a DJ app that runs in a web browser: https://zaomixz.vercel.app
+DJ ZAO is a DJ app that runs in a web browser: https://zaomixz.vercel.app
 It is made by The ZAO, a community of independent musicians. It plays music from ZAO artists (from SongChainn and Audius) and from WaveWarZ music battles, lets anyone mix it like a DJ, and can play a whole set by itself. Nothing to install, no account needed. It works on a laptop, a tablet and a phone, and with a Pioneer DDJ-SB3 controller.
 
 This page explains every part of the app, so you (or an AI you paste it into) can understand how to use it. Paste this whole page into any AI and ask it questions like "how do I mix two songs" or "how do I run a set from my phone".
 
 ## The idea in one paragraph
 
-There are two turntables on screen, called deck A (left) and deck B (right). You load a song on each. While one plays to the room, you get the next one ready on the other, then slide the crossfader from one side to the other so the music never stops. That is DJing. If you would rather not do it yourself, press DJ MIXZ and the built-in auto DJ plays a whole set, mixing song to song like a person would. You can take over from it at any time and hand it back.
+There are two turntables on screen, called deck A (left) and deck B (right). You load a song on each. While one plays to the room, you get the next one ready on the other, then slide the crossfader from one side to the other so the music never stops. That is DJing. If you would rather not do it yourself, press DJ ZAO and the built-in auto DJ plays a whole set, mixing song to song like a person would. You can take over from it at any time and hand it back.
 
 ## Every song carries the artist's OK
 
@@ -15,18 +15,18 @@ Every song the decks play has a licence: who the artist is, and what they allow 
 
 ## The top bar
 
-- **ZAO MixZ** (the name): the app.
+- **DJ ZAO** (the name): the app.
 - **SIMPLE | PRO**: one switch. SIMPLE shows only what you need to play music. PRO shows every DJ tool. Start with SIMPLE.
-- **DJ MIXZ**: opens the auto DJ (see "DJ MixZ" below).
-- **WAVEWARZ**: one tap and DJ MixZ plays a nonstop set from the WaveWarZ Powerhouse playlist on Audius. Tap again to go back to the ZAO crate.
-- **JANGO**: one tap and DJ MixZ plays a nonstop set of only Jango's songs, from his Audius page (Jango UU). It starts right away. Tap again to go back to the ZAO crate. If Audius does not answer, it says so and nothing starts.
-- **HOUSE**: one tap and DJ MixZ plays a nonstop PARTY set of the WaveWarZ house set: 16 battle songs from Audius picked by genre and tempo (112 to 128 BPM), one per artist. Tap again to go back to the ZAO crate. If Audius does not answer, it says so and nothing starts.
+- **DJ ZAO**: opens the auto DJ (see "DJ ZAO" below).
+- **WAVEWARZ**: one tap and DJ ZAO plays a nonstop set from the WaveWarZ Powerhouse playlist on Audius. Tap again to go back to the ZAO crate.
+- **JANGO**: one tap and DJ ZAO plays a nonstop set of only Jango's songs, from his Audius page (Jango UU). It starts right away. Tap again to go back to the ZAO crate. If Audius does not answer, it says so and nothing starts.
+- **HOUSE**: one tap and DJ ZAO plays a nonstop PARTY set of the WaveWarZ house set: 16 battle songs from Audius picked by genre and tempo (112 to 128 BPM), one per artist. Tap again to go back to the ZAO crate. If Audius does not answer, it says so and nothing starts.
 - **AUTO MIX**: the older auto mix. It picks the next song and mixes it in when the current one ends.
 - **LIBRARY**: opens the music library over the decks, full screen. Close it to see the decks again.
 - **PHONE**: shows a QR code. Scan it with your phone and the phone becomes a remote: run the set, move the crossfader, listen along, from anywhere.
 - **TRY A MOVE**: shows one small DJ move to try, with a light when you get it right. Ten moves, one at a time.
 - **TEST**: a checklist of what to test this round, with a way to send what you found.
-- **INSTALL**: puts MixZ on your home screen or desktop like an app.
+- **INSTALL**: puts DJ ZAO on your home screen or desktop like an app.
 - **TRAVEL**: a big-button view for tablets.
 - **FEEDBACK**: opens the feedback page.
 - **ZM**: opens ZM, the ZAO Music group on Telegram.
@@ -84,27 +84,27 @@ Tabs across the top:
 
 On each song: **A** or **B** loads it on that deck, **+** adds it to the queue, the heart likes it, the list icon saves it to a playlist. The search box filters what the tab shows.
 
-## DJ MixZ, the auto DJ
+## DJ ZAO, the auto DJ
 
-Press DJ MIXZ in the top bar.
+Press DJ ZAO in the top bar.
 1. Pick where the songs come from: SongChainn (every artist or one artist), the ZAO crate, last night's WaveWarZ battle songs, the WaveWarZ Powerhouse playlist, Jango's songs, the HOUSE set, or whatever the library is showing.
 2. Pick a mood: WARM UP, PEAK TIME, JOURNEY (build to a peak, then come down), SUNSET, or PARTY (waves).
 3. Pick how long: 15 minutes to 4 hours, or endless.
 4. Press start. It plans the set, then mixes each song into the next: blends, quick cuts and echo outs, chosen to fit the songs.
 
 - **MIX SONGCHAINN NOW**: one press, a whole set from SongChainn.
-- **Auto play if silent for 5 seconds**: if nothing is playing for 5 seconds, DJ MixZ starts by itself, so the stream never goes quiet.
-- **Take over**: touch the decks (or move the crossfader on a controller) and you are the DJ. DJ MixZ waits. Press HAND BACK and it carries on from what you left playing.
-- **Back to back**: you and DJ MixZ take turns, a set number of songs each.
+- **Auto play if silent for 5 seconds**: if nothing is playing for 5 seconds, DJ ZAO starts by itself, so the stream never goes quiet.
+- **Take over**: touch the decks (or move the crossfader on a controller) and you are the DJ. DJ ZAO waits. Press HAND BACK and it carries on from what you left playing.
+- **Back to back**: you and DJ ZAO take turns, a set number of songs each.
 - **AI vs live**: back to back as a contest. After each round the room votes who mixed it better.
 
 ## Your phone as a remote (PHONE)
 
-Scan the QR code. Choose **I AM THE DJ** to control the set (the computer asks you to allow the phone once), or **JUST WATCHING** to only listen and see what is playing. From the phone you can run DJ MixZ, move the crossfader, skip, go endless, and listen along. If the computer is off, **MIX ON THIS PHONE** plays a set on the phone itself.
+Scan the QR code. Choose **I AM THE DJ** to control the set (the computer asks you to allow the phone once), or **JUST WATCHING** to only listen and see what is playing. From the phone you can run DJ ZAO, move the crossfader, skip, go endless, and listen along. If the computer is off, **MIX ON THIS PHONE** plays a set on the phone itself.
 
-**REQUEST LINE** (like calling the radio station): on the phone page, anyone watching can search a song, add their name and who it is for, and press REQUEST. The request shows in the PHONE panel on the computer with PLAY NEXT and NOT TONIGHT. PLAY NEXT loads it on the deck the room is not hearing, or, while DJ MixZ is playing, makes it the next song (DJ MixZ also takes requests by itself, oldest first). One phone can have 2 songs waiting, the board holds 20. When the song comes on, the caller's phone says so and shows **TAPE IT**: with LISTEN on, it records the song off the live mix and saves it on the phone, stopping by itself when the song ends. Taping only shows when the song's licence allows radio play.
+**REQUEST LINE** (like calling the radio station): on the phone page, anyone watching can search a song, add their name and who it is for, and press REQUEST. The request shows in the PHONE panel on the computer with PLAY NEXT and NOT TONIGHT. PLAY NEXT loads it on the deck the room is not hearing, or, while DJ ZAO is playing, makes it the next song (DJ ZAO also takes requests by itself, oldest first). One phone can have 2 songs waiting, the board holds 20. When the song comes on, the caller's phone says so and shows **TAPE IT**: with LISTEN on, it records the song off the live mix and saves it on the phone, stopping by itself when the song ends. Taping only shows when the song's licence allows radio play.
 
-**Requests from stream chat**: anyone in the Twitch or YouTube chat can type **!sr** and a song name, or **!sr** and a link to the song. A song name is matched to one song MixZ can play. A link works when it is the song's own page on Audius (audius.co/artist/song) or on SongChainn: MixZ finds that exact song and puts it on the request line. Chat requests always wait for you to press PLAY NEXT or NOT TONIGHT, they never play by themselves. A link to the same song on YouTube, Spotify, SoundCloud, Apple Music, TIDAL, Deezer or Bandcamp is not played, because MixZ has no licence to play music from there. It shows on the request line as SUGGESTED, with who sent it and which site, so you can look the song up yourself; NOT TONIGHT clears it. Links must start with https and come from one of those sites, anything else is ignored. Links never show in the chat on the stream. Up to 8 chat requests and 8 suggestions wait at once, one suggestion per person.
+**Requests from stream chat**: anyone in the Twitch or YouTube chat can type **!sr** and a song name, or **!sr** and a link to the song. A song name is matched to one song DJ ZAO can play. A link works when it is the song's own page on Audius (audius.co/artist/song) or on SongChainn: DJ ZAO finds that exact song and puts it on the request line. Chat requests always wait for you to press PLAY NEXT or NOT TONIGHT, they never play by themselves. A link to the same song on YouTube, Spotify, SoundCloud, Apple Music, TIDAL, Deezer or Bandcamp is not played, because DJ ZAO has no licence to play music from there. It shows on the request line as SUGGESTED, with who sent it and which site, so you can look the song up yourself; NOT TONIGHT clears it. Links must start with https and come from one of those sites, anything else is ignored. Links never show in the chat on the stream. Up to 8 chat requests and 8 suggestions wait at once, one suggestion per person.
 
 **Up next on the stream**: the /stream page shows the next 5 songs waiting on the request line, in order, with the artist and the name of whoever asked for it. It updates by itself as requests come in and play.
 
@@ -121,7 +121,7 @@ Scan the QR code. Choose **I AM THE DJ** to control the set (the computer asks y
 
 ## Using a DDJ-SB3 controller
 
-Plug it in by USB and open MixZ in Chrome, then CONTROLLER menu, CONNECT CONTROLLER. MixZ explains what it connects to before the browser asks; after the first yes it reconnects by itself. The jog wheels, play, cue, sync, faders, crossfader, EQ, filter knobs and pads work. **LIGHTS ON** turns on the controller's button lights. **DECK AUDIO** sends sound through the controller's headphone output. Pad modes: HOT CUE (mark a spot, jump back to it), FX FADE (sends a playing song out: high pass, low pass, loop, spin down), PAD SCRATCH (the eight switch pad picks) and SAMPLER (eight sample slots). Hold SHIFT for more: SHIFT + HOT CUE jumps 1 to 8 beats back or forward, SHIFT + FX FADE is a loop roll, SHIFT + PAD SCRATCH is the slicer (the current 8 beats, one per pad, played like drums). Moving the crossfader or pressing CUE takes over from DJ MixZ.
+Plug it in by USB and open DJ ZAO in Chrome, then CONTROLLER menu, CONNECT CONTROLLER. DJ ZAO explains what it connects to before the browser asks; after the first yes it reconnects by itself. The jog wheels, play, cue, sync, faders, crossfader, EQ, filter knobs and pads work. **LIGHTS ON** turns on the controller's button lights. **DECK AUDIO** sends sound through the controller's headphone output. Pad modes: HOT CUE (mark a spot, jump back to it), FX FADE (sends a playing song out: high pass, low pass, loop, spin down), PAD SCRATCH (the eight switch pad picks) and SAMPLER (eight sample slots). Hold SHIFT for more: SHIFT + HOT CUE jumps 1 to 8 beats back or forward, SHIFT + FX FADE is a loop roll, SHIFT + PAD SCRATCH is the slicer (the current 8 beats, one per pad, played like drums). Moving the crossfader or pressing CUE takes over from DJ ZAO.
 
 ## Other controllers
 
@@ -133,7 +133,7 @@ Press ? to see every shortcut. The main ones: Space plays or pauses (Shift + Spa
 
 ## The community
 
-ZM (ZAO Music) is the group for MixZ users, ZAO artists and the label: https://t.me/+WVf5XsztOMc4OGZk (Telegram) and https://discord.gg/KgJM52Wu4d (Discord). Ask questions, share mixes, report bugs.
+ZM (ZAO Music) is the group for DJ ZAO users, ZAO artists and the label: https://t.me/+WVf5XsztOMc4OGZk (Telegram) and https://discord.gg/KgJM52Wu4d (Discord). Ask questions, share mixes, report bugs.
 
 ## Getting help
 

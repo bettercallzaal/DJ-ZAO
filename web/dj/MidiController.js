@@ -297,7 +297,7 @@ export class MidiController {
     _handlePioneerDDJ(type, channel, data1, data2) {
         const P = PIONEER_DDJ;
 
-        // A real hand on the controller takes the decks from DJ MixZ: moving the crossfader,
+        // A real hand on the controller takes the decks from DJ ZAO: moving the crossfader,
         // pressing play or cue, or loading a track. A resting fader sends small jitters, so the
         // crossfader has to move by more than 3 steps to count.
         const mixz = this.dj.djMixz;

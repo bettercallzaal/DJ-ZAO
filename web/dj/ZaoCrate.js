@@ -96,7 +96,7 @@ export const OFF_AIR = [
 // Whole artists kept out of the crate, squashed. Matched in the artist line and the title, so a
 // song posted from another account or a feature stays out too. Geezy2126: IMan's word, 21 Oct 2026.
 // Camstar and Krytic: "Flip" (on the WaveWarZ Africa Audius page) is distributed by TuneCore, and
-// YouTube claimed it on Zaal's ZAO MixZ stream, 28 Oct 2026.
+// YouTube claimed it on Zaal's DJ ZAO stream, 28 Oct 2026.
 export const OFF_AIR_ARTISTS = ['geezy2126', 'camstar', 'krytic'];
 // Names too short to match inside other words: matched as a whole name only, in the artist line or
 // before " - " in the title. NDA: his music goes out through Revelator (Merlin), and YouTube claims

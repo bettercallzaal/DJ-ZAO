@@ -17,8 +17,8 @@
 // across a reload.
 //
 // Gate 6, agent.recommendation (AgentPick.js): an agent granted 'next' may ask for the songs
-// left in the running DJ MixZ set ('tracks') and pick one ('recommend'). The pick shows in the
-// DJ MixZ bar under the agent's name and plays next only when the DJ taps it.
+// left in the running DJ ZAO set ('tracks') and pick one ('recommend'). The pick shows in the
+// DJ ZAO bar under the agent's name and plays next only when the DJ taps it.
 //
 // Gate 7, no credentials (AgentSecrets.js): every message for an agent leaves through one
 // place, AgentHost._send, and one that holds a secret the desk keeps (the phone link's token,
@@ -86,7 +86,7 @@ export function stampAgent(agent, data = {}) {
     return { ...rest, from: 'agent', agent: agent.name, agentId: agent.id };
 }
 
-// What the desk lends an agent host for picks: the songs left in the running DJ MixZ set after
+// What the desk lends an agent host for picks: the songs left in the running DJ ZAO set after
 // the next one, and the same SWAP a person makes (refused during a handover).
 export function deskDirector(dj) {
     return {
