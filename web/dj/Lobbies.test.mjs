@@ -8,7 +8,7 @@ let passed = 0, failed = 0;
 const check = (name, cond) => { if (cond) { passed++; console.log('  ok  ', name); } else { failed++; console.log('  FAIL', name); } };
 console.log('Lobbies');
 
-check("Zaal's lobby and the guest lobby are listed, with valid lobby names", LOBBIES.map((l) => l.room).join() === 'zaal,guest' && LOBBIES.every((l) => validRoom(l.room)));
+check("Zaal's, guest, PKMN and R3plicant lobbies are listed, with valid lobby names", LOBBIES.map((l) => l.room).join() === 'zaal,guest,pkmn,r3plicant' && LOBBIES.every((l) => validRoom(l.room)));
 check('labels: known lobbies by name, others by their link name', lobbyLabel('zaal') === "Zaal's lobby" && lobbyLabel('guest') === 'Guest lobby' && lobbyLabel('main-stage') === 'Lobby main-stage');
 const l = lobbyLinks('https://zaomixz.vercel.app/', 'zaal');
 check('stream link is /stream/<lobby>, watch link is /w/<lobby>', l.stream === 'https://zaomixz.vercel.app/stream/zaal' && l.watch === 'https://zaomixz.vercel.app/w/zaal');
