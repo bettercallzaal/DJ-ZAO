@@ -8,7 +8,7 @@
 // each step's rule and still mixes well out of the one before.
 //
 // Everything here is pure so it runs under node: see Workflows.test.mjs. Playing rides on the
-// same plan shape DJ MixZ already uses ({ track, energy, target, move }), so the engine does
+// same plan shape DJ ZAO already uses ({ track, energy, target, move }), so the engine does
 // not change.
 
 import { keyRelation } from './SwitchPad.js';
@@ -86,7 +86,7 @@ export function stepCost(step, from, cand, harmonic) {
     return cost;
 }
 
-// The move DJ MixZ's engine plays for this step out of `from`: same shape planTransition gives.
+// The move DJ ZAO's engine plays for this step out of `from`: same shape planTransition gives.
 export function moveFor(step, from, cand, why = '') {
     const bpm = num(from?.bpm) || 120;
     const cap = step.move === 'cut' ? 1.5 : step.move === 'stem-swap' || step.move === 'echo-out' ? 5 : 6;
@@ -145,7 +145,7 @@ export function buildSet(workflows, pool, count, harmonic, opts = {}) {
         for (const s of slots) { if (plan.length >= count) break; plan.push(s); used.add(idOf(s.track)); }
         i += 1;
     }
-    // Targets along the set, so the DJ MixZ panel can draw the energy line it already draws
+    // Targets along the set, so the DJ ZAO panel can draw the energy line it already draws
     plan.forEach((s, k) => { s.target = s.energy; s.index = k; });
     return plan;
 }

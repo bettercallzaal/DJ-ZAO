@@ -171,11 +171,11 @@ class DJPlayer {
         this.battleCrate = safeInit('BattleCrate', () => new BattleCrate(this));
         this.feedback = safeInit('Feedback', () => new Feedback(this));
 
-        // DJ MixZ: the bot DJ. Plans a set from a playlist and a mood, then mixes it.
+        // DJ ZAO: the bot DJ. Plans a set from a playlist and a mood, then mixes it.
         this.djMixz = safeInit('DjMixz', () => new DjMixz(this));
         // Tempo and key for every crate song, found once in the background and kept
         this.trackAnalyzer = safeInit('TrackAnalyzer', () => new TrackAnalyzer(this));
-        // Shouts, siren, horn and the rewind for DJ MixZ's party sets and the FX pad
+        // Shouts, siren, horn and the rewind for DJ ZAO's party sets and the FX pad
         this.partyFX = safeInit('PartyFX', () => new PartyFX(this));
         this.soundBoard = safeInit('SoundBoard', () => new SoundBoard(this));
         this.deadAir = safeInit('DeadAir', () => new DeadAir(this));

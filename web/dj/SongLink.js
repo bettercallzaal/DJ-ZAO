@@ -91,7 +91,7 @@ export function parseSongLink(raw) {
         return refuse('not a SongChainn song link');
     }
     const site = SUGGEST_HOSTS[host] || (BANDCAMP.test(host) ? 'Bandcamp' : '');
-    if (!site) return refuse('not a music site MixZ knows');
+    if (!site) return refuse('not a music site DJ ZAO knows');
     return { kind: 'suggest', site, host, title: titleFrom(site, parts), key: `${host}${u.pathname}`.toLowerCase().replace(/\/+$/, '') };
 }
 

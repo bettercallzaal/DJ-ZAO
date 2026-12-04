@@ -76,7 +76,7 @@ export const MOVES = [
         },
     },
     {
-        id: 'take-over', say: 'Start DJ MixZ, then grab the crossfader to take the decks back.',
+        id: 'take-over', say: 'Start DJ ZAO, then grab the crossfader to take the decks back.',
         win: 'You and the machine, trading the decks. That is the whole idea.',
         done: (s, m) => {
             if (s.mixzRunning && !s.mixzHuman) m.seen = true;

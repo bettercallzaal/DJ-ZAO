@@ -113,7 +113,7 @@ export function lightsFor(state, t) {
         set(note, L.NOTE_RELOOP, loopPulse);
         set(note, L.NOTE_FX, !!d.fx);
 
-        // PADS: the hot cues that are set. While DJ MixZ is driving, the playing deck runs a
+        // PADS: the hot cues that are set. While DJ ZAO is driving, the playing deck runs a
         // beat counter across its pads instead, eight beats left to right.
         for (let i = 0; i < 8; i++) {
             let on = !!d.hotCues?.[i];

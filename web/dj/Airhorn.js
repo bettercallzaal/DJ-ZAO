@@ -1,7 +1,7 @@
 // Airhorn.js — the dancehall air horn, made on the spot with Web Audio (no sample to license).
 // Three detuned saws through a band-pass. 'classic' is the big one, three long blasts in one
 // take (the way the famous club horn gets played); 'stabs' is the short-short-long sound-system
-// pattern. Each blast drops in pitch as it ends. DJ MixZ fires it on party mixes.
+// pattern. Each blast drops in pitch as it ends. DJ ZAO fires it on party mixes.
 
 // When each blast starts and how long it lasts, in seconds from the first one.
 export function hornPattern(style = 'classic') {

@@ -7,11 +7,11 @@ const check = (label, cond) => { cond ? passed++ : failed++; console.log(`  ${co
 console.log('TestList');
 check('the round has an id, a title and a date', /^\d{4}-\d{2}-\d{2}/.test(ROUND.id) && ROUND.title && ROUND.date);
 check('every item has a group, a unique id and text', ITEMS.every((i) => i.g && i.id && i.t) && new Set(ITEMS.map((i) => i.id)).size === ITEMS.length);
-check('the list covers the decks, the phone, the mix link, the controller and DJ MixZ', ['The decks', 'The phone', 'The mix link', 'The controller', 'DJ MixZ'].every((g) => ITEMS.some((i) => i.g === g)));
+check('the list covers the decks, the phone, the mix link, the controller and DJ ZAO', ['The decks', 'The phone', 'The mix link', 'The controller', 'DJ ZAO'].every((g) => ITEMS.some((i) => i.g === g)));
 
 const state = { title: { ok: true }, listen: { ok: false, note: 'said PLAY ALONG, no sound for 20 s' }, share: { ok: true, note: ' ' } };
 const text = report(ITEMS, state, { extra: 'battles from two phones next', device: 'iPhone, Safari' });
-check('the report starts with the round and the device', text.startsWith(`MixZ test: ${ROUND.title} (${ROUND.date})\nOn: iPhone, Safari`));
+check('the report starts with the round and the device', text.startsWith(`DJ ZAO test: ${ROUND.title} (${ROUND.date})\nOn: iPhone, Safari`));
 check('an OK, a NO with its note, and an untried item read differently', text.includes('OK Titles read clean') && text.includes('NO LISTEN on mobile data') && text.includes('>> said PLAY ALONG, no sound for 20 s') && text.includes('-- ON AIR sits'));
 check('a blank note is not printed', !/OK SHARE THE MIX copies a link[^\n]*>>/.test(text));
 check('groups are headed', text.includes('\n\nTHE PHONE\n') && text.includes('\n\nTHE DECKS\n'));

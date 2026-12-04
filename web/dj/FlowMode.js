@@ -16,7 +16,7 @@ export class FlowMode {
         this.transitionPointMode = 'fixed'; // 'fixed' (seconds) or 'percent' (% of track length)
         this.transitionPointPercent = 10; // percentage of track length for transition trigger
         this.transitionDuration = 8; // crossfade length in seconds
-        this.maxPlaySeconds = 0; // 0 = play songs to their mix point; DJ MixZ party sets 120
+        this.maxPlaySeconds = 0; // 0 = play songs to their mix point; DJ ZAO party sets 120
         // HOOK HOP (Zaal, 25 Oct): each song comes in on its hook and goes out when its first verse
         // ends, straight into the next song's hook: hook, verse 1, move, hook, verse 1, move.
         this.hookHop = false;
@@ -27,9 +27,9 @@ export class FlowMode {
         this._progressInterval = null;
         this._nearEndTriggered = false; // our own near-end flag (independent of Deck's)
         this._mixToken = 0; // moves on whenever a handover is given up, so its wait for the deck stops
-        this.onTrackDropped = null; // told about a song that would not load, so DJ MixZ can take it out of its plan
+        this.onTrackDropped = null; // told about a song that would not load, so DJ ZAO can take it out of its plan
         this.onHandover = null; // (phase, data): 'started' or 'finished', for the stream events (StreamEvents.js)
-        this.transitionWhy = null; // DJ MixZ's reason for the move, sent with transition.started
+        this.transitionWhy = null; // DJ ZAO's reason for the move, sent with transition.started
     }
 
     enable() {
@@ -77,7 +77,7 @@ export class FlowMode {
     }
 
     // Stop waiting on a handover that is under way. Whatever is playing keeps playing.
-    // DJ MixZ calls this when a person takes the decks; a cancelled mix lands here too.
+    // DJ ZAO calls this when a person takes the decks; a cancelled mix lands here too.
     cancelTransition() {
         this._mixToken++;
         this._transitioning = false;
@@ -155,7 +155,7 @@ export class FlowMode {
         }
     }
 
-    // The setlist (and so the mix link) must see what DJ MixZ and Flow play, not only hand loads.
+    // The setlist (and so the mix link) must see what DJ ZAO and Flow play, not only hand loads.
     // Logged when the song goes on air, so a song that never loaded is not in the mix link.
     _logPlay(deckId, track) {
         if (track.dataFile && !track.streamUrl) {
@@ -186,7 +186,7 @@ export class FlowMode {
         this.dj.audioRouter.resume();
         const deckA = this.dj.decks.A;
         const lateFail = () => { if (this.currentTrack === track && !deckA.isPlaying) { console.warn('[FlowMode] First song would not load, trying the next one'); this._startNext(); } };
-        // DJ MixZ may have loaded this song already when the set was built: then just play it
+        // DJ ZAO may have loaded this song already when the set was built: then just play it
         const ready = deckA.metadata?._sourceId != null && deckA.metadata._sourceId === (track.id ?? null) && deckA.metadata?.audio_files?.mp3 === track.streamUrl;
         if (!ready && this._loadTrackToDeck(deckA, track, lateFail) === false) { this._startNext(); return; }
         this._playWhenReady(deckA, track);
@@ -350,7 +350,7 @@ export class FlowMode {
         return this._capped(base, duration);
     }
 
-    // With maxPlaySeconds set (DJ MixZ party mood), a song is mixed out early enough that it is
+    // With maxPlaySeconds set (DJ ZAO party mood), a song is mixed out early enough that it is
     // never on air longer than that, the crossfade included.
     _capped(base, duration) {
         if (!(this.maxPlaySeconds > 0)) return base;
@@ -385,7 +385,7 @@ export class FlowMode {
         if (!this.enabled) return;
         if (deck.id !== this.currentDeck) return;
         if (this._transitioning) return;
-        // Ahead of our own trigger point (DJ MixZ arms a shorter one for short moves) the
+        // Ahead of our own trigger point (DJ ZAO arms a shorter one for short moves) the
         // deck's fixed 30s call is early: onTimeUpdate starts the handover when it is due.
         // At the end of the track (onFinish) it always goes.
         const remaining = deck.getDuration() - deck.getCurrentTime();
@@ -499,7 +499,7 @@ export class FlowMode {
         checkReady();
     }
 
-    // A song that would not load leaves the queue (and DJ MixZ's plan) unplayed, and frees the
+    // A song that would not load leaves the queue (and DJ ZAO's plan) unplayed, and frees the
     // near-end trigger, so the next timeupdate tries the song after it while this one still plays.
     _dropNext(track, reason = null) {
         this._handover('finished', { outcome: 'dropped', title: track?.title || null, reason });
@@ -537,7 +537,7 @@ export class FlowMode {
                     type,
                     sourceBPM: this.dj.decks[this.currentDeck].getBPM(),
                     targetBPM: this.dj.decks[idleDeck].getBPM(),
-                    // DJ MixZ party moves: tempo ride and air horn
+                    // DJ ZAO party moves: tempo ride and air horn
                     ...(this.transitionExtras || {}),
                 });
                 if (engine.running) {

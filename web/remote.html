@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#07080c">
     <meta name="robots" content="noindex">
-    <title>ZAO MixZ Remote</title>
+    <title>DJ ZAO Remote</title>
     <link rel="manifest" href="remote.webmanifest">
     <link rel="apple-touch-icon" href="icons/remote-apple-180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/remote-192.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="MixZ Remote">
+    <meta name="apple-mobile-web-app-title" content="DJ ZAO Remote">
     <style>
         :root { --bg: #07080c; --panel: #0f1118; --hi: #161924; --line: rgba(255,255,255,.1); --text: #f1f3f8; --muted: #8a90a6; --a: #00d4ff; --b: #ff6b35; --play: #2bff9a; --cue: #ffc533; --sync: #c77dff; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -188,7 +188,7 @@
 </head>
 <body>
     <header>
-        <div class="logo">ZAO <span>MixZ</span></div>
+        <div class="logo">DJ <span>ZAO</span></div>
         <div class="dot" id="dot"></div>
         <div id="status">Connecting</div>
         <button id="role-btn" class="hidden" title="Switch between DJ and viewer">DJ</button>
@@ -197,7 +197,7 @@
     </header>
 
     <main>
-        <div class="gate" id="gate"><b>Finding your decks</b>Keep ZAO MixZ open on the computer with PHONE switched on.</div>
+        <div class="gate" id="gate"><b>Finding your decks</b>Keep DJ ZAO open on the computer with PHONE switched on.</div>
 
         <section id="tab-mix" class="hidden">
             <div class="deck A" data-deck="A"></div>
@@ -241,7 +241,7 @@
 
         <section id="tab-stream" class="hidden">
             <div class="card">
-                <div class="air"><span class="pill" id="air-pill">OFF AIR</span><span class="pill b" id="mixz-pill">DJ MIXZ OFF</span><span style="flex:1"></span><button id="agents-btn" class="dj-only" style="display:none;min-height:40px;padding:0 14px;font-size:.72rem;font-weight:800;letter-spacing:.1em"></button><button id="live-btn" class="dj-only" style="min-height:40px;padding:0 14px;font-size:.72rem;font-weight:800;letter-spacing:.1em">GO LIVE</button></div>
+                <div class="air"><span class="pill" id="air-pill">OFF AIR</span><span class="pill b" id="mixz-pill">DJ ZAO OFF</span><span style="flex:1"></span><button id="agents-btn" class="dj-only" style="display:none;min-height:40px;padding:0 14px;font-size:.72rem;font-weight:800;letter-spacing:.1em"></button><button id="live-btn" class="dj-only" style="min-height:40px;padding:0 14px;font-size:.72rem;font-weight:800;letter-spacing:.1em">GO LIVE</button></div>
                 <div class="np"><b id="np-title">Nothing playing</b><small id="np-artist"></small><div class="prog"><i id="np-prog"></i></div><div class="next" id="np-next"></div></div>
             </div>
             <div class="card" id="req-card" style="margin-top:10px"><h2>REQUEST LINE</h2>
@@ -253,7 +253,7 @@
                 <div id="req-list"></div>
                 <div class="req-board" id="req-board"></div>
             </div>
-            <div class="card dj-only" style="margin-top:10px"><h2>DJ MIXZ, FROM HERE</h2>
+            <div class="card dj-only" style="margin-top:10px"><h2>DJ ZAO, FROM HERE</h2>
                 <select id="st-source">
                     <option value="songchainn" selected>SongChainn, every artist</option>
                     <option value="zao">ZAO crate: SongChainn and Audius</option>
@@ -270,15 +270,15 @@
                 </select>
                 <button class="toggle" id="st-endless"><span>Keep going when the set ends</span><b>ENDLESS OFF</b></button>
                 <button class="toggle" id="st-deadair"><span>Auto play if silent for 5 seconds</span><b>OFF</b></button>
-                <p class="hint" style="margin:10px 0 6px">WORKFLOW: tap one and DJ MixZ keeps mixing that way until you pick another. Tap it again for the mood's own moves.</p>
+                <p class="hint" style="margin:10px 0 6px">WORKFLOW: tap one and DJ ZAO keeps mixing that way until you pick another. Tap it again for the mood's own moves.</p>
                 <div class="chips" id="st-workflows"></div>
                 <button class="toggle" id="st-hookhop"><span>Hook, verse 1, then the next song's hook</span><b>HOOK HOP OFF</b></button>
                 <button class="big go" id="st-start">START THE STREAM</button>
                 <div class="grid2" style="margin-top:8px">
-                    <button id="st-skip">SKIP TRACK</button><button class="stop" id="st-stop" style="color:var(--b)">STOP DJ MIXZ</button>
+                    <button id="st-skip">SKIP TRACK</button><button class="stop" id="st-stop" style="color:var(--b)">STOP DJ ZAO</button>
                     <button id="mixz-take">TAKE THE DECKS</button><button id="mixz-back">HAND BACK</button>
                 </div>
-                <p class="hint" id="mixz-say">DJ MixZ is off. Pick the music and a mood, then START: it builds the set and plays it on the desk while you are away.</p>
+                <p class="hint" id="mixz-say">DJ ZAO is off. Pick the music and a mood, then START: it builds the set and plays it on the desk while you are away.</p>
             </div>
             <div class="card" style="margin-top:10px"><h2>THE MIX SO FAR</h2>
                 <button class="big" id="st-share">SHARE THE MIX</button>

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <base href="/">
-    <title>ZAO MixZ · Listen live</title>
-    <meta name="description" content="Listen to a ZAO MixZ set live.">
+    <title>DJ ZAO · Listen live</title>
+    <meta name="description" content="Listen to a DJ ZAO set live.">
     <link rel="icon" href="/icons/mixz-192.png">
     <style>
         :root { --bg: #05060a; --text: #f2f4f8; --muted: #9aa3b5; --a: #00d4ff; --b: #ff6b35; --line: rgba(255, 255, 255, 0.12); }
@@ -41,7 +41,7 @@
     <main>
         <div class="art" id="art"></div>
         <div class="label">NOW PLAYING</div>
-        <h1 id="title">ZAO MixZ</h1>
+        <h1 id="title">DJ ZAO</h1>
         <div class="artist" id="artist"></div>
         <div class="bar"><div class="fill" id="fill"></div></div>
         <div class="time" id="time"></div>
@@ -62,10 +62,10 @@
         $('vol').addEventListener('input', (e) => { audio.volume = Number(e.target.value) / 100; });
 
         function card(c) {
-            $('title').textContent = c.on ? (c.title || 'Untitled') : 'ZAO MixZ';
+            $('title').textContent = c.on ? (c.title || 'Untitled') : 'DJ ZAO';
             $('artist').textContent = c.on ? c.artist : 'Back in a moment';
-            // Lock screen and Control Centre: the song, not just "ZAO MixZ".
-            nowPlaying({ title: c.on ? (c.title || 'Untitled') : 'ZAO MixZ', artist: c.on ? c.artist : 'Back in a moment', album: 'ZAO MixZ, live', art: c.art });
+            // Lock screen and Control Centre: the song, not just "DJ ZAO".
+            nowPlaying({ title: c.on ? (c.title || 'Untitled') : 'DJ ZAO', artist: c.on ? c.artist : 'Back in a moment', album: 'DJ ZAO, live', art: c.art });
             $('time').textContent = c.time || '';
             $('next').textContent = c.next ? `Up next: ${c.next}` : '';
             $('fill').style.width = `${Math.round((c.progress || 0) * 1000) / 10}%`;

@@ -12,9 +12,9 @@ const state = { live_deck: 'B', live: true, A: { loaded: true, title: 'Old', art
 const c = streamCard(state, 'https://x/art.jpg');
 check('it shows the deck on air, not the other one', c.title === 'Wild Out' && c.artist === 'IMan Afrikah' && c.deck === 'B');
 check('progress and time', Math.abs(c.progress - 0.25) < 1e-9 && c.time === '1:00 / 4:00');
-check('up next from DJ MixZ', c.next === 'Topier · IMan Afrikah');
+check('up next from DJ ZAO', c.next === 'Topier · IMan Afrikah');
 check('live flag and cover art', c.live === true && c.art === 'https://x/art.jpg');
-check('nothing loaded: a holding card, not a blank', streamCard({ live_deck: null, mixz: {} }).title === 'ZAO MixZ');
+check('nothing loaded: a holding card, not a blank', streamCard({ live_deck: null, mixz: {} }).title === 'DJ ZAO');
 
 // The desk tab mirrored onto an empty /stream tab (Zaal, 5 Nov: stream button with music playing)
 const empty = { live_deck: null, mixz: {} };
@@ -23,10 +23,10 @@ check('empty stream tab shows the desk tab', pickState(empty, desk, 2000).mirror
 check('its own loaded deck wins over the desk tab', !pickState(state, { at: 1000, state: { live_deck: 'A', A: { loaded: true, title: 'Other' } } }, 2000).mirrored);
 check('a desk tab that went quiet stops showing', !pickState(empty, desk, 1000 + MIRROR_TTL + 1).mirrored);
 check('no desk tab: the holding card', streamCard(pickState(empty, null).state).artist === 'Back in a moment');
-// Up next under the song: a request marked next, then DJ MixZ, then the other deck
+// Up next under the song: a request marked next, then DJ ZAO, then the other deck
 const two = { live_deck: 'A', A: { loaded: true, playing: true, title: 'Now', dur: 100, time: 1 }, B: { loaded: true, playing: false, title: 'Cued', artist: 'IMan Afrikah' }, mixz: {} };
 check('up next: the song waiting on the other deck', streamCard(two).next === 'Cued · IMan Afrikah');
-check('up next: DJ MixZ pick beats the other deck', streamCard({ ...two, mixz: { running: true, next: { title: 'Pick' } } }).next === 'Pick');
+check('up next: DJ ZAO pick beats the other deck', streamCard({ ...two, mixz: { running: true, next: { title: 'Pick' } } }).next === 'Pick');
 check('up next: a request marked next beats both', streamCard({ ...two, mixz: { running: true, next: { title: 'Pick' } }, req: { up: [{ title: 'Asked', artist: 'Fan', status: 'next' }] } }).next === 'Asked · Fan');
 check('up next: nothing waiting, nothing shown', streamCard({ ...two, B: { loaded: false } }).next === '');
 // Twitch chat on the display

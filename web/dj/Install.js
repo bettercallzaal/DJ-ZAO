@@ -8,7 +8,7 @@
 
 // env: { ua, standalone, canPrompt, maxTouchPoints }
 // Returns { show, mode, title, steps }. mode is 'prompt', 'steps' or 'none'.
-export function installPlan(env, appName = 'ZAO MixZ') {
+export function installPlan(env, appName = 'DJ ZAO') {
     const ua = env.ua || '';
     if (env.standalone) return { show: false, mode: 'none', title: '', steps: [] };
     if (env.canPrompt) return { show: true, mode: 'prompt', title: `Install ${appName}`, steps: [] };
@@ -57,7 +57,7 @@ export const isStandalone = () => !!(window.matchMedia?.('(display-mode: standal
 
 export class Install {
     // button: the INSTALL button. sheet: a small box for the step by step version.
-    constructor({ button, sheet, appName = 'ZAO MixZ' }) {
+    constructor({ button, sheet, appName = 'DJ ZAO' }) {
         Object.assign(this, { button, sheet, appName });
         this.deferred = null;
         window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.deferred = e; this.paint(); });

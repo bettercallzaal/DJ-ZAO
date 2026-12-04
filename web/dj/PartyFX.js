@@ -18,9 +18,9 @@ export const SHOUTS = {
     rewind: 'Rewind! Pull up selecta!',
     reload: 'Reload!',
     'pull-up': 'Pull up!',
-    mixz: 'ZAO MixZ!',
+    mixz: 'DJ ZAO!',
 };
-// What DJ MixZ says after a new song lands
+// What DJ ZAO says after a new song lands
 export const HYPE = ['big-tune', 'massive', 'badman', 'forward', 'hold-tight', 'wheel-up', 'mixz'];
 
 // The next hype shout: never the same one twice running

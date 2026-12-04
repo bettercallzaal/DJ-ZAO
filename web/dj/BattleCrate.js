@@ -108,7 +108,7 @@ export class BattleCrate {
         }
         this.shownNight = night;
         this.tracks = tracks;
-        if (this.dj.library) this.dj.library.battleTracks = tracks; // DJ MixZ reads this
+        if (this.dj.library) this.dj.library.battleTracks = tracks; // DJ ZAO reads this
         const count = document.getElementById('battle-crate-count');
         if (count) count.textContent = tracks.length ? ` ${tracks.length}` : '';
         if (document.getElementById('battle-crate-tab')?.classList.contains('active')) this.show(true);

@@ -21,7 +21,7 @@ export async function midiPermission(nav = globalThis.navigator) {
 
 export const NOTE = {
     title: 'Connect a DJ controller?',
-    body: 'MixZ looks for MIDI DJ controllers plugged into this computer, like a Pioneer DDJ-SB3, so its knobs, faders and pads move the decks. It does not use your microphone or camera, and nothing leaves this device.',
+    body: 'DJ ZAO looks for MIDI DJ controllers plugged into this computer, like a Pioneer DDJ-SB3, so its knobs, faders and pads move the decks. It does not use your microphone or camera, and nothing leaves this device.',
     later: 'Not now is fine. You can connect any time from the CONTROLLER menu.',
 };
 
@@ -56,7 +56,7 @@ export function askToConnect(doc = document) {
 export function describeDevices(names = [], known = () => false) {
     const devices = [...new Set(names.filter(Boolean))].map((name) => known(name)
         ? { name, ready: true, line: `${name}: ready.` }
-        : { name, ready: false, line: `${name}: found. MixZ has no built-in map for it yet, so use LEARN: press LEARN, pick what to control, then move the knob or pad.` });
+        : { name, ready: false, line: `${name}: found. DJ ZAO has no built-in map for it yet, so use LEARN: press LEARN, pick what to control, then move the knob or pad.` });
     if (!devices.length) {
         return { devices, title: 'No controller found', lines: [
             'Plug it in by USB, switch it on, then press CONNECT CONTROLLER again.',

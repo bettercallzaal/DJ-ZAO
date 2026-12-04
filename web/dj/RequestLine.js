@@ -3,7 +3,7 @@
 // cassette recorder to tape it: "this is how we need to build the zao mixz".
 //
 // A listener on the phone page (viewer) picks a song, adds their name and who it is for, and
-// calls it in. The desk sees the requests and plays one next, or DJ MixZ slots it in by itself.
+// calls it in. The desk sees the requests and plays one next, or DJ ZAO slots it in by itself.
 // When the song comes on, that listener's phone says so and offers TAPE: it records the song
 // off the live mix, onto the phone, the way we taped the radio. Taping only shows when the
 // song's licence allows radio play (Licence.js).
@@ -95,7 +95,7 @@ export class RequestQueue {
         return changed;
     }
 
-    // The oldest waiting request, for DJ MixZ to slot in.
+    // The oldest waiting request, for DJ ZAO to slot in.
     first() { return this.items.find((r) => r.status === 'waiting') || null; }
 
     // The board everyone sees: what is on and what is coming, small.
@@ -145,7 +145,7 @@ export class RequestQueue {
 const brief = (r) => ({ rid: r.rid, title: r.title, artist: r.artist, name: r.name, also: r.also.length, note: r.note, status: r.status });
 
 // May a request go on air by itself? Only when the DJ has switched AUTO-PLAY REQUESTS on,
-// DJ MixZ is mixing, nobody has the decks and nothing is already lined up next. A request
+// DJ ZAO is mixing, nobody has the decks and nothing is already lined up next. A request
 // sent by an outside agent (from: 'agent') or from stream chat (from: 'chat') never plays
 // without a tap, switch or not: only a listener's phone request (no `from`) can.
 // Otherwise every request waits on the board for PLAY NEXT.

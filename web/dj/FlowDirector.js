@@ -1,6 +1,6 @@
 // FlowDirector.js — why this song next, and what else would fit.
 //
-// DJ MixZ plans the whole set up front (planSet). The director looks at the slot coming up
+// DJ ZAO plans the whole set up front (planSet). The director looks at the slot coming up
 // while the set plays: it ranks the songs left in the plan, plus anything listeners have
 // asked for, against the energy the mood wants at that point, how the keys and tempos join,
 // and how many people requested each one. Every pick comes with its reasons in plain words.

@@ -1,7 +1,7 @@
 {
-    "name": "ZAO MixZ Remote",
-    "short_name": "MixZ Remote",
-    "description": "Run your ZAO MixZ set from your phone, from anywhere.",
+    "name": "DJ ZAO Remote",
+    "short_name": "DJ ZAO Remote",
+    "description": "Run your DJ ZAO set from your phone, from anywhere.",
     "start_url": "/remote.html",
     "scope": "/",
     "id": "/remote.html",

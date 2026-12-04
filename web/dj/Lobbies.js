@@ -1,4 +1,4 @@
-// Lobbies.js — the standing ZAO MixZ lobbies and their links (Zaal, 5 Nov 2026: "Can u make zao
+// Lobbies.js — the standing DJ ZAO lobbies and their links (Zaal, 5 Nov 2026: "Can u make zao
 // mixez lobbies. So zaal's lobby, guest lobby, and request a lobby. Then add a stream button from
 // there. So zaomixez.com/stream/zaal will be mine").
 //

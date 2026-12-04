@@ -1,9 +1,9 @@
 // DeadAir.js — auto play when the room goes quiet
 //
 // A stream must never sit silent. With AUTO PLAY on, the desk listens to its own master
-// output; after five seconds of silence it acts: if a person took the decks from DJ MixZ it
-// hands them back, if DJ MixZ is mixing and still nothing plays it skips to the next track,
-// and if DJ MixZ is off it starts a set from SongChainn. It never fires while a track is
+// output; after five seconds of silence it acts: if a person took the decks from DJ ZAO it
+// hands them back, if DJ ZAO is mixing and still nothing plays it skips to the next track,
+// and if DJ ZAO is off it starts a set from SongChainn. It never fires while a track is
 // loading, while the audio engine is asleep, or more than once every fifteen seconds.
 //
 // decide() is pure and runs under node: see DeadAir.test.mjs.
@@ -69,9 +69,9 @@ export class DeadAir {
         if (what === 'none') return;
         this.lastAct = now;
         this.silentSince = 0;
-        if (what === 'handback') { m.handBack?.(); this._say('Quiet for 5 seconds: DJ MixZ took the decks back.'); }
-        else if (what === 'skip') { this.dj.flowMode?.skip?.(); this._say('Quiet for 5 seconds: DJ MixZ moved to the next track.'); }
-        else { m.startFrom?.(m._lastBuild?.sourceId || 'songchainn', m._lastBuild?.moodId || m.mood || 'journey', m._lastBuild?.minutes ?? 60, true); this._say('Quiet for 5 seconds: DJ MixZ started a set.'); }
+        if (what === 'handback') { m.handBack?.(); this._say('Quiet for 5 seconds: DJ ZAO took the decks back.'); }
+        else if (what === 'skip') { this.dj.flowMode?.skip?.(); this._say('Quiet for 5 seconds: DJ ZAO moved to the next track.'); }
+        else { m.startFrom?.(m._lastBuild?.sourceId || 'songchainn', m._lastBuild?.moodId || m.mood || 'journey', m._lastBuild?.minutes ?? 60, true); this._say('Quiet for 5 seconds: DJ ZAO started a set.'); }
     }
 
     _say(text) { const el = document.getElementById('djmixz-say'); if (el) el.textContent = text; console.log('[DeadAir]', text); }
@@ -85,7 +85,7 @@ export class DeadAir {
         row.className = 'deadair-toggle';
         row.type = 'button';
         row.innerHTML = '<span>Auto play if silent for 5 seconds</span><b></b>';
-        row.title = 'Nothing coming out of the master for five seconds and DJ MixZ jumps in';
+        row.title = 'Nothing coming out of the master for five seconds and DJ ZAO jumps in';
         row.addEventListener('click', () => this.set(!this.on));
         (hint || panel.firstChild).insertAdjacentElement(hint ? 'afterend' : 'afterbegin', row);
         this._paint();

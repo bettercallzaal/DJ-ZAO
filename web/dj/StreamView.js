@@ -35,9 +35,9 @@ export function streamCard(state, art = null) {
     const live = state.live_deck;
     const d = live ? state[live] : null;
     const m = state.mixz || {};
-    if (!d?.loaded) return { on: false, title: 'ZAO MixZ', artist: 'Back in a moment', progress: 0, time: '', next: '' };
+    if (!d?.loaded) return { on: false, title: 'DJ ZAO', artist: 'Back in a moment', progress: 0, time: '', next: '' };
     // Up next under the song (Zaal, 6 Nov: "the up next under the song playing now ... that could
-    // change if ppl suggest things"): a request marked next wins, then DJ MixZ's pick, then the
+    // change if ppl suggest things"): a request marked next wins, then DJ ZAO's pick, then the
     // song waiting on the other deck.
     const line = (t) => (t?.title ? `${t.title}${t.artist ? ' · ' + t.artist : ''}` : '');
     const req = (state.req?.up || []).find((r) => r.status === 'next');
@@ -137,7 +137,7 @@ export class StreamView {
         this._inTab = !isStreamViewAtLoad;
         this._deskTitle = document.title;
         document.body.classList.add('stream-view');
-        document.title = 'ZAO MixZ · Live';
+        document.title = 'DJ ZAO · Live';
         this._build();
         this._tick = this._tick.bind(this);
         try {
@@ -180,7 +180,7 @@ export class StreamView {
         if (this._live) return;
         this._live = 'starting';
         let s = null;
-        try { s = await startHost(this.dj, { lobby, name: lobby ? lobbyLabel(lobby) : 'ZAO MixZ', getCard: () => this._lastCard || {} }); } catch (e) { s = null; }
+        try { s = await startHost(this.dj, { lobby, name: lobby ? lobbyLabel(lobby) : 'DJ ZAO', getCard: () => this._lastCard || {} }); } catch (e) { s = null; }
         if (s?.busy) {
             this._live = null;
             const say = document.getElementById('sv-lobby-status');
@@ -229,7 +229,7 @@ export class StreamView {
                 <div class="sv-art" id="sv-art"></div>
                 <div class="sv-text">
                     <div class="sv-label">NOW PLAYING</div>
-                    <div class="sv-title" id="sv-title">ZAO MixZ</div>
+                    <div class="sv-title" id="sv-title">DJ ZAO</div>
                     <div class="sv-artist" id="sv-artist"></div>
                     <div class="sv-bar"><div class="sv-fill" id="sv-fill"></div></div>
                     <div class="sv-time" id="sv-time"></div>

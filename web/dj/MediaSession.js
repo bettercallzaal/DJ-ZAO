@@ -1,5 +1,5 @@
 // Now Playing on the lock screen and in Control Centre (iPhone, Android, desktop).
-// Zaal, 12 Nov 2026: the phone showed "ZAO MixZ" with no song. The Media Session API
+// Zaal, 12 Nov 2026: the phone showed "DJ ZAO" with no song. The Media Session API
 // is what the OS reads; without metadata it falls back to the page title.
 // Used by mix.html (a shared mix playing from Audius or SongChainn) and listen.html
 // (the live stream). Every call is a no-op where the API is missing, so nothing here
@@ -15,9 +15,9 @@ export function nowPlaying({ title, artist, album, art } = {}) {
         : [];
     try {
         globalThis.navigator.mediaSession.metadata = new globalThis.MediaMetadata({
-            title: String(title || 'ZAO MixZ').slice(0, 120),
+            title: String(title || 'DJ ZAO').slice(0, 120),
             artist: String(artist || '').slice(0, 120),
-            album: String(album || 'ZAO MixZ').slice(0, 120),
+            album: String(album || 'DJ ZAO').slice(0, 120),
             artwork,
         });
         return true;
