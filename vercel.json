@@ -33,6 +33,18 @@
     {
       "source": "/admin",
       "destination": "/remote.html"
+    },
+    {
+      "source": "/launch",
+      "destination": "/go.html"
+    },
+    {
+      "source": "/m/:name",
+      "destination": "/go.html"
+    },
+    {
+      "source": "/w/:lobby",
+      "destination": "/go.html"
     }
   ],
   "headers": [

@@ -55,7 +55,7 @@ export function roomSlug(name) {
     return validRoom(s) ? s : '';
 }
 export const roomName = (name) => String(name ?? '').normalize('NFKC').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-export const roomUrl = (origin, room) => `${origin.replace(/\/$/, '')}/mix.html#lobby=${room}`;
+export const roomUrl = (origin, room) => `${origin.replace(/\/$/, '')}/w/${room}`;
 
 export async function roomTopic(room, subtle = crypto.subtle) {
     const h = new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(`zaomixz-lobby:${room}`)));

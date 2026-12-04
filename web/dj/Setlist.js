@@ -586,7 +586,7 @@ export class Setlist {
 
     async shareMix() {
         const room = this.lobbyHeld();
-        const live = room ? `${window.location.origin}/mix.html#lobby=${room.room}` : await this.liveLink();
+        const live = room ? `${window.location.origin}/w/${room.room}` : await this.liveLink();
         if (live) {
             const n = this.history.length;
             const said = n ? `${n} ${n === 1 ? 'song' : 'songs'} so far, and every song after this` : 'every song from the first one';

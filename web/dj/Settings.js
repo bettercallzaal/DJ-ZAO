@@ -47,7 +47,7 @@ export const cleanBlockList = (text) => String(text || '').split(/\n|,/).map((w)
 // Host a lobby (LiveMix.js): name one and claim it; its link shows this desk's set while it
 // holds it, until the decks have been silent for 30 minutes. `held`: { room, name } or null.
 export function lobbyHtml(held = null, origin = '') {
-    const link = held ? `${origin}/mix.html#lobby=${held.room}` : '';
+    const link = held ? `${origin}/w/${held.room}` : '';
     return `<div class="dj-setting dj-setting-lobby"><span class="dj-setting-text"><b>Host a lobby</b>`
         + `<small>Name a lobby and claim it. Anyone with its link sees your set. It stays yours until your decks have been silent for 30 minutes; a lobby someone else is playing in cannot be claimed.</small>`
         + (held
@@ -132,7 +132,7 @@ export class Settings {
                     if (status()) status().textContent = ok === false ? 'Let go of the lobby first.' : 'A new mix link starts with the next SHARE THE MIX.';
                 } else if (id === 'dj-lobby-copy') {
                     const held = this.dj.setlist?.lobbyHeld?.();
-                    if (held) navigator.clipboard?.writeText(`${window.location.origin}/mix.html#lobby=${held.room}`);
+                    if (held) navigator.clipboard?.writeText(`${window.location.origin}/w/${held.room}`);
                     if (status()) status().textContent = 'Link copied.';
                 }
             });
