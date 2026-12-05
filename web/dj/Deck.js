@@ -2,7 +2,7 @@
 import { cleanTitle } from './NowPlaying.js';
 import { resolveAudio } from './MusicSource.js';
 import { canPlay, licenceLine } from './Licence.js';
-import { artistOkTrack } from './ArtistOk.js';
+import { artistOkTrack, localId } from './ArtistOk.js';
 
 export class Deck {
     constructor(id, waveformId, overviewId, options = {}) {
@@ -175,8 +175,8 @@ export class Deck {
             // Hosted music plays only with a licence (Zaal, 16 Oct 2026).
             const verdict = canPlay(json);
             if (!verdict.ok) return this._refuse(json?.metadata, verdict.reason);
-            // The one gate every load shares (ORD-1743): no artist OK, no deck. A local file is OK'd by its json path.
-            if (!artistOkTrack({ id: json?.metadata?.id ?? jsonPath })) return this._refuse(json?.metadata, 'needs artist OK', 'NEEDS ARTIST OK');
+            // The one gate every load shares (ORD-1743): no artist OK, no deck. A local file is OK'd by its path only: 'local:<path>'.
+            if (!artistOkTrack({ id: localId(jsonPath) })) return this._refuse(json?.metadata, 'needs artist OK', 'NEEDS ARTIST OK');
             this.metadata = json;
             this.licence = verdict.licence;
             const audioFile = resolveAudio(jsonPath, this.metadata.audio_files?.mp3);

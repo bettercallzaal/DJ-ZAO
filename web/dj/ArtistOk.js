@@ -7,7 +7,8 @@
 //
 // To add an OK'd song, add one line to ARTIST_OK, in a PR:
 //   { id: 'W0V7J0', artist: 'r3plic4nt', title: 'SEVER', okBy: 'IMan', okOn: '2026-12-06' }
-// id     - the Audius track id (the id in HOUSE_SET and the launch mix), or 'songchainn:<id>'
+// id     - the Audius track id (the id in HOUSE_SET and the launch mix), 'songchainn:<id>', or
+//          'local:<path>' for a local file (its json path, or a dragged-in file's name)
 // okBy   - who confirmed it with the artist; okOn - the date. Both are required, so a line with
 //          no named confirmer does not count.
 // Remove the line to take a song off air again. OFF_AIR in ZaoCrate.js still wins over this list.
@@ -20,6 +21,9 @@ const okLine = (o) => !!o && o.id != null && String(o.id).trim() !== '' && !!Str
 
 // The set of ids that are OK'd. Lines without an id, a confirmer or a date are ignored.
 export const okIds = (list = ARTIST_OK) => new Set((Array.isArray(list) ? list : []).filter(okLine).map((o) => String(o.id)));
+
+// A file on this machine or the site is OK'd by its path only, as 'local:<path>' (the id inside its json is never trusted).
+export const localId = (path) => 'local:' + String(path || '');
 
 // True when the track's artist has OK'd it. Default false: an unknown track is not OK'd.
 export function artistOkTrack(t, list = ARTIST_OK) {

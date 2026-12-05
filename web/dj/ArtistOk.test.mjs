@@ -4,6 +4,7 @@ import { tracksFrom, DjMixz } from './DjMixz.js';
 import { streamCard } from './StreamView.js';
 import { HOUSE_SET } from './ZaoCrate.js';
 import { Deck } from './Deck.js';
+import { DragDrop } from './DragDrop.js';
 import { Library } from './Library.js';
 import { Setlist } from './Setlist.js';
 import { RemoteHost, applyCommand } from './RemoteLink.js';
@@ -50,7 +51,7 @@ const mkDeck = () => {
     return d;
 };
 const json = (id) => ({ metadata: { title: 'Local', artist: 'DJ', id }, licence: { artist: 'DJ', uses: { stream: true, dj: true, radio: true }, terms: 'https://x' }, audio_files: { mp3: 'a.mp3' } });
-globalThis.fetch = async (u) => ({ json: async () => json(String(u).includes('okfile') ? 'okfile' : undefined) });
+globalThis.fetch = async (u) => ({ json: async () => json(String(u).includes('claim') ? 'AUD1' : String(u).includes('okfile') ? 'okfile' : undefined) });
 const direct = { id: 'AUD1', title: 'S', artist: 'A', source: 'audius', streamUrl: 'https://x/s' };
 {
     const d = mkDeck();
@@ -59,9 +60,31 @@ const direct = { id: 'AUD1', title: 'S', artist: 'A', source: 'audius', streamUr
     check("deck.loadDirect still loads an OK'd song", mkDeck().loadDirect(direct.streamUrl, direct) !== false);
     const d2 = mkDeck();
     check('deck.loadTrack (player.js, Setlist, FlowMode, MIDI) refuses a local file with no OK', (await d2.loadTrack('data/nofile.json')) === false && d2.loaded.length === 0 && d2.refused[0] === 'needs artist OK');
+    ARTIST_OK.push({ id: 'local:data/okfile.json', okBy: 'test', okOn: '2026-12-05' });
+    // a json that CLAIMS an OK'd Audius id, but whose path is not OK'd, is still refused
+    ARTIST_OK.push({ id: 'AUD1', okBy: 'test', okOn: '2026-12-05' });
+    const dc = mkDeck();
+    check("deck.loadTrack: a local json that declares an OK'd Audius id is still refused (local files key by path only)", (await dc.loadTrack('data/claim.json')) === false && dc.loaded.length === 0 && dc.refused[0] === 'needs artist OK');
+    const dm = mkDeck();
     ARTIST_OK.push({ id: 'okfile', okBy: 'test', okOn: '2026-12-05' });
+    check("deck.loadTrack: a bare 'okfile' id (no local: prefix) does not OK the file either", (await dm.loadTrack('data/okfile-bare.json')) === false);
+    ARTIST_OK.push({ id: 'local:data/okfile.json', okBy: 'test', okOn: '2026-12-05' });
     const d3 = mkDeck();
     check("deck.loadTrack still loads an OK'd local file", (await d3.loadTrack('data/okfile.json')) === true && d3.loaded.length === 1);
+}
+{ // DragDrop: a file the DJ drags in
+    ARTIST_OK.length = 0;
+    const d = mkDeck(); const toasts = [];
+    const dd = Object.create(DragDrop.prototype);
+    Object.assign(dd, { decks: { A: d }, router: { ctx: { state: 'running', sampleRate: 48000 }, resume() {} }, _showToast: (m, t) => toasts.push(t), _addToRecentTracks() {} });
+    d._updateDeckUI = () => {}; d._refuse = Deck.prototype._refuse;
+    const file = { name: 'Some Artist - Song.mp3', size: 10, type: 'audio/mpeg' };
+    let r1; try { r1 = await dd._loadFile('A', file, 'blob:x'); } catch (e) { r1 = 'threw ' + e.message; }
+    check("DragDrop: a dragged-in file with no artist OK is refused, with a note, never loaded", r1 === false && d.loaded.length === 0 && d.refused[0] === 'needs artist OK' && toasts.includes('error'));
+    ARTIST_OK.push({ id: 'local:Some Artist - Song.mp3', okBy: 'test', okOn: '2026-12-05' });
+    globalThis.URL = globalThis.URL; globalThis.window = globalThis.window || {};
+    let r2; try { r2 = await dd._loadFile('A', file, 'blob:x'); } catch (e) { r2 = 'threw ' + e.message; }
+    check("DragDrop: an OK'd dragged-in file loads", r2 !== false && d.loaded.length === 1);
 }
 { // Library.loadToDeck: the UI, MIDI and phone load route
     ARTIST_OK.length = 0;
@@ -78,7 +101,7 @@ const direct = { id: 'AUD1', title: 'S', artist: 'A', source: 'audius', streamUr
     Object.assign(s, { queue: [{ dataFile: 'data/nofile.json', title: 'x' }], loadTrack: (id, f) => d.loadTrack(f), logPlay() {}, _renderQueue() {} });
     s.loadNext('A'); await new Promise((r) => setTimeout(r, 5));
     check("Setlist load of a non-OK'd file never reaches the deck", d.loaded.length === 0);
-    ARTIST_OK.push({ id: 'okfile', okBy: 'test', okOn: '2026-12-05' });
+    ARTIST_OK.push({ id: 'local:data/okfile.json', okBy: 'test', okOn: '2026-12-05' });
     s.queue = [{ dataFile: 'data/okfile.json', title: 'x' }]; s.loadNext('A'); await new Promise((r) => setTimeout(r, 5));
     check("Setlist load of an OK'd file loads", d.loaded.length === 1);
 }
