@@ -20,5 +20,11 @@ check('the Jango page lists his Audius songs first, then the library ones', trac
 check('a song in both lists shows once', tracksFor([audius[0]], jango, audius).length === 2);
 check('the Jango page reads Audius from his pool', jango.pool === 'jangoTracks' && typeof jango.load === 'function');
 
+const steve = ARTIST_TABS.find((t) => t.id === 'steve');
+check('there is a Steve Strange page', !!steve && steve.label === 'STEVE STRANGE');
+check('the Steve page holds only Steve Strange songs', tracksFor([{ title: 'X', artist: 'SteveStrange' }, { title: 'Y', artist: 'Steve Strange' }, { title: 'Z', artist: 'Steven Orange' }], steve).map((t) => t.title).join() === 'X,Y');
+check('the Steve page reads Audius from his pool', steve.pool === 'steveTracks' && typeof steve.load === 'function');
+check('the Steve page words have no em dash', !/—/.test(steve.waiting + steve.loading));
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
