@@ -13,6 +13,7 @@ import { esc } from './Html.js';
 import { roomSlug } from './LiveMix.js';
 import { lobbyLabel } from './Lobbies.js';
 import { startHost } from './LiveStream.js';
+import { HOLDING } from './ArtistOk.js';
 
 export const isStreamView = (loc = typeof location !== 'undefined' ? location : null) =>
     !!loc && (/^\/stream(?:\/[^/]+)?\/?$/.test(loc.pathname) || new URLSearchParams(loc.search).get('view') === 'stream');
@@ -35,7 +36,7 @@ export function streamCard(state, art = null) {
     const live = state.live_deck;
     const d = live ? state[live] : null;
     const m = state.mixz || {};
-    if (!d?.loaded) return { on: false, title: 'DJ ZAO', artist: 'Back in a moment', progress: 0, time: '', next: '' };
+    if (!d?.loaded) return { on: false, title: 'DJ ZAO', artist: m.holding ? HOLDING.artist : 'Back in a moment', progress: 0, time: '', next: '' };
     // Up next under the song (Zaal, 6 Nov: "the up next under the song playing now ... that could
     // change if ppl suggest things"): a request marked next wins, then DJ ZAO's pick, then the
     // song waiting on the other deck.

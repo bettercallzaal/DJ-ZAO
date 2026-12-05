@@ -159,6 +159,8 @@ check('the dead free relay is gone', !ICE_SERVERS.some(s => String(s.urls).inclu
 
 // A "!sr" from stream chat: moderated, matched, on the board marked chat, never played by itself
 {
+    const { ARTIST_OK } = await import('./ArtistOk.js');
+    ARTIST_OK.push({ id: 'rb', okBy: 'test', okOn: '2026-12-05' });
     const { CHAT_MAX_WAITING } = await import('./ChatFilter.js');
     const sent = [];
     const host = {
@@ -176,7 +178,7 @@ check('the dead free relay is gone', !ICE_SERVERS.some(s => String(s.urls).inclu
     check('chat: even with AUTO-PLAY on, a chat request is not played by itself', !sent.includes('PLAYED') && r.status === 'waiting');
     check('chat: a link or no match never reaches the board', !RemoteHost.prototype.chatRequest.call(host, { platform: 'twitch', user: 'Bo', query: 'rude boy https://x.example' }).ok
         && !RemoteHost.prototype.chatRequest.call(host, { platform: 'twitch', user: 'Bo', query: 'nothing like it' }).ok && host.requests.items.length === 1);
-    for (let i = 0; i < CHAT_MAX_WAITING + 3; i++) host.dj.library.zaoTracks.push({ id: 's' + i, title: 'Song Number ' + i, artist: 'Z', source: 'audius', streamUrl: 'https://x' });
+    for (let i = 0; i < CHAT_MAX_WAITING + 3; i++) { ARTIST_OK.push({ id: 's' + i, okBy: 'test', okOn: '2026-12-05' }); host.dj.library.zaoTracks.push({ id: 's' + i, title: 'Song Number ' + i, artist: 'Z', source: 'audius', streamUrl: 'https://x' }); }
     for (let i = 0; i < CHAT_MAX_WAITING + 3; i++) RemoteHost.prototype.chatRequest.call(host, { platform: 'youtube', user: 'u' + i, query: 'song number ' + i });
     check(`chat: at most ${CHAT_MAX_WAITING} chat requests wait at once, so phones keep a turn`, host.requests.waiting().filter((x) => x.from === 'chat').length === CHAT_MAX_WAITING);
 }

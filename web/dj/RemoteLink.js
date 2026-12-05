@@ -134,7 +134,7 @@ export function snapshot(dj) {
         deadair: !!dj.deadAir?.on,
         agents: dj.agents ? { n: dj.agents.connectedCount?.() || 0, muted: !!dj.agents.muted } : null,
         mixz: {
-            running: !!m.running, human: !!m.human, endless: !!m.endless, mood: m.mood || 'journey',
+            running: !!m.running, holding: !!m.holding, human: !!m.human, endless: !!m.endless, mood: m.mood || 'journey',
             index: m.index || 0, total: m.plan?.length || 0, minutes: m.minutes || 0, source: m._lastBuild?.sourceId || '',
             now: brief(now), next: brief(next),
             recipe: (m.recipe || [])[0] || '', hookhop: !!dj.flowMode?.hookHop, workflows: (m.workflows || []).slice(0, 24).map((w) => ({ id: w.id, name: String(w.name).slice(0, 40) })),

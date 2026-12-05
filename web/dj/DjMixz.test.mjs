@@ -2,6 +2,7 @@
 import { planSet, planTransition, energyOf, MOODS, tracksFrom, tracksForMinutes, uptempo } from './DjMixz.js';
 import { hornPattern } from './Airhorn.js';
 import { HarmonicMixer } from './HarmonicMixer.js';
+const tf = (l, s, a) => tracksFrom(l, s, a, () => true); // the gate itself is tested in ArtistOk.test.mjs
 
 const h = new HarmonicMixer();
 let fail = 0;
@@ -47,16 +48,16 @@ ok('a planned set never has three identical moves in a row', !runs.some((t, i) =
 ok('duplicates in the playlist are played once', planSet([...pool, ...pool], 'party', h).length === 14);
 const sc = (id, artist) => ({ id: 'songchainn:' + id, title: 'S' + id, artist, source: 'songchainn', streamUrl: 'x', bpm: null, key: null, duration: 0 });
 const lib = { zaoTracks: [sc(1, 'IMan Afrikah'), sc(2, 'N3M3SIS'), sc(3, 'IMAN AFRIKAH ft SANTANA'), { id: 9, title: 'Audius one', artist: 'IMan Afrikah', source: 'audius', streamUrl: 'x' }, { id: 10, title: 'broken', artist: 'X', source: 'songchainn' }], tracks: pool.slice(0, 3), _displayedTracks: pool.slice(0, 2) };
-ok('pointed at SongChainn: only SongChainn songs, and only ones that can play', tracksFrom(lib, 'songchainn').length === 3 && tracksFrom(lib, 'songchainn').every((t) => t.source === 'songchainn'));
-ok('SongChainn, one artist: features count, other artists do not', tracksFrom(lib, 'songchainn-artist', 'iman afrikah').map((t) => t.id).join() === 'songchainn:1,songchainn:3' && tracksFrom(lib, 'songchainn-artist', '').length === 0);
-ok('SongChainn, several artists: songs by any of them, nobody else', tracksFrom(lib, 'songchainn-artist', ['N3M3SIS', 'iman afrikah']).map((t) => t.id).join() === 'songchainn:1,songchainn:2,songchainn:3' && tracksFrom(lib, 'songchainn-artist', []).length === 0 && tracksFrom(lib, 'songchainn-artist', ['N3M3SIS']).length === 1);
-ok('the other sources still work', tracksFrom(lib, 'zao').length === 4 && tracksFrom(lib, 'local').length === 3 && tracksFrom(lib, 'view').length === 2);
+ok('pointed at SongChainn: only SongChainn songs, and only ones that can play', tf(lib, 'songchainn').length === 3 && tf(lib, 'songchainn').every((t) => t.source === 'songchainn'));
+ok('SongChainn, one artist: features count, other artists do not', tf(lib, 'songchainn-artist', 'iman afrikah').map((t) => t.id).join() === 'songchainn:1,songchainn:3' && tf(lib, 'songchainn-artist', '').length === 0);
+ok('SongChainn, several artists: songs by any of them, nobody else', tf(lib, 'songchainn-artist', ['N3M3SIS', 'iman afrikah']).map((t) => t.id).join() === 'songchainn:1,songchainn:2,songchainn:3' && tf(lib, 'songchainn-artist', []).length === 0 && tf(lib, 'songchainn-artist', ['N3M3SIS']).length === 1);
+ok('the other sources still work', tf(lib, 'zao').length === 4 && tf(lib, 'local').length === 3 && tf(lib, 'view').length === 2);
 const jg = (id) => ({ id: 'j' + id, title: 'J' + id, artist: 'Jango UU', source: 'audius', streamUrl: 'x' });
-ok('JANGO: only Jango UU songs, and only ones that can play', tracksFrom({ ...lib, jangoTracks: [jg(1), jg(2), { id: 'j3', title: 'no stream', artist: 'Jango UU' }] }, 'jango').map((t) => t.id).join() === 'j1,j2');
-ok('JANGO not read yet: an empty pool, never the library view', tracksFrom(lib, 'jango').length === 0);
+ok('JANGO: only Jango UU songs, and only ones that can play', tf({ ...lib, jangoTracks: [jg(1), jg(2), { id: 'j3', title: 'no stream', artist: 'Jango UU' }] }, 'jango').map((t) => t.id).join() === 'j1,j2');
+ok('JANGO not read yet: an empty pool, never the library view', tf(lib, 'jango').length === 0);
 const hs = (id) => ({ id: 'h' + id, title: 'H' + id, artist: 'A' + id, source: 'audius', streamUrl: 'x' });
-ok('HOUSE: the set pool, and only songs that can play', tracksFrom({ ...lib, houseTracks: [hs(1), hs(2), { id: 'h3', title: 'no stream', artist: 'A3' }] }, 'house').map((t) => t.id).join() === 'h1,h2');
-ok('HOUSE not read yet: an empty pool, never the library view', tracksFrom(lib, 'house').length === 0);
+ok('HOUSE: the set pool, and only songs that can play', tf({ ...lib, houseTracks: [hs(1), hs(2), { id: 'h3', title: 'no stream', artist: 'A3' }] }, 'house').map((t) => t.id).join() === 'h1,h2');
+ok('HOUSE not read yet: an empty pool, never the library view', tf(lib, 'house').length === 0);
 const many = Array.from({ length: 200 }, (_, i) => sc(100 + i, 'A' + (i % 9)));
 ok('session length: 1 hour of SongChainn is about 19 tracks, 4 hours about 75, never more than there are', tracksForMinutes(many, 60) === 19 && tracksForMinutes(many, 240) === 75 && tracksForMinutes(many.slice(0, 10), 240) === 10 && tracksForMinutes(many, 0) === 200);
 ok('session length uses real track lengths when the library has them', tracksForMinutes(Array.from({ length: 50 }, (_, i) => ({ id: i, duration: 120 })), 60) === 34);

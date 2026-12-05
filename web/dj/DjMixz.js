@@ -12,6 +12,7 @@ import { keyRelation } from './SwitchPad.js';
 import { advise } from './FlowDirector.js';
 import { adviceData } from './StreamEvents.js';
 import { esc } from './Html.js';
+import { artistOkTrack } from './ArtistOk.js';
 import { PRESETS, loadWorkflows, saveWorkflows, makeWorkflow, makeStep, buildSet, MOVES, RULES } from './Workflows.js';
 
 // Mood = the energy the room should feel, from the first track (x = 0) to the last (x = 1).
@@ -263,7 +264,8 @@ export function uptempo(tracks, need = 0) {
 }
 
 // The tracks a source points at. `artist` narrows the SongChainn artists source: one name, or a list of names.
-export function tracksFrom(lib, sourceId, artist = '') {
+// Only songs whose artist has OK'd streaming come back (ArtistOk.js); `isOk` is a test seam.
+export function tracksFrom(lib, sourceId, artist = '', isOk = artistOkTrack) {
     const sc = (lib.zaoTracks || []).filter((t) => t.source === 'songchainn');
     const names = (Array.isArray(artist) ? artist : [artist]).map((a) => String(a || '').trim().toLowerCase()).filter(Boolean).slice(0, MAX_ARTISTS);
     const pools = {
@@ -277,7 +279,7 @@ export function tracksFrom(lib, sourceId, artist = '') {
         songchainn: sc,
         'songchainn-artist': sc.filter((t) => names.some((n) => String(t.artist).toLowerCase().includes(n))),
     };
-    return (pools[sourceId] || pools.view).filter((t) => t && (t.streamUrl || t.dataFile));
+    return (pools[sourceId] || pools.view).filter((t) => t && (t.streamUrl || t.dataFile) && isOk(t));
 }
 
 export class DjMixz {
@@ -327,6 +329,7 @@ export class DjMixz {
         let tracks = tracksFrom(this.dj.library || {}, sourceId, this.scArtist).map((t) => (!t.bpm && this._bpm[t.id] ? { ...t, bpm: this._bpm[t.id] } : t));
         if (moodId === 'party') { this.dj.trackAnalyzer?.prioritize?.(tracks); tracks = uptempo(tracks, tracksForMinutes(tracks, minutes, 2)); }
         const maxTracks = tracksForMinutes(tracks, minutes, (MAX_PLAY[moodId] || 0) / 60);
+        this.holding = !tracks.length; // no OK'd song to play: the stream shows its holding card
         this.minutes = minutes;
         this.mood = moodId;
         this._lastBuild = { sourceId, moodId, minutes };
@@ -354,7 +357,7 @@ export class DjMixz {
 
     start() {
         const flow = this.dj.flowMode;
-        if (!flow || this.plan.length < 2) { this._say('Add at least two tracks, then build the set.'); return false; }
+        if (!flow || this.plan.length < 2) { this._say(this.holding ? 'No song has its artist OK yet (ArtistOk.js). The stream shows its holding card.' : 'Add at least two tracks, then build the set.'); return false; }
         if (!flow.enabled) flow.enable();
         this.running = true;
         if (this.loop && !this._endAt) { this._endAt = Date.now() + 24 * 3600 * 1000; this._round = 0; }
