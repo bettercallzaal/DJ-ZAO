@@ -59,6 +59,8 @@ const rig = (mixz = { running: false, human: false }) => {
     return { dj, log };
 };
 globalThis.document = { getElementById: () => null };
+const { ARTIST_OK: OKS } = await import('./ArtistOk.js');
+OKS.push({ id: 'song-ok', okBy: 'test', okOn: '2026-12-05' }, { id: 'au1', okBy: 'test', okOn: '2026-12-05' }, { id: 'Xy1', okBy: 'test', okOn: '2026-12-05' }, { id: 'songchainn:94e4377c-bb84-4bea-8b3f-324e1aded3e5', okBy: 'test', okOn: '2026-12-05' });
 
 let r = rig();
 applyCommand(r.dj, cleanCommand({ a: 'play', d: 'A' }));
@@ -74,7 +76,7 @@ applyCommand(r.dj, cleanCommand({ a: 'jump', d: 'A', n: 6 }));
 applyCommand(r.dj, cleanCommand({ a: 'next', mode: 'up' }));
 check('crossfader, fx fade, beat jump and next track reach the right part of the app', ['xf 0.9', 'fxfade B 3', 'jump A 6', 'next up'].every(x => r.log.includes(x)));
 check('a load for a track the desk never listed does nothing', applyCommand(r.dj, cleanCommand({ a: 'load', d: 'A', track: 'nope' }), { trackById: () => null }) === 'load-miss' && !r.log.some(x => x.startsWith('load')));
-applyCommand(r.dj, cleanCommand({ a: 'load', d: 'B', track: 'x' }), { trackById: () => ({ title: 'Song' }) });
+applyCommand(r.dj, cleanCommand({ a: 'load', d: 'B', track: 'x' }), { trackById: () => ({ id: 'song-ok', title: 'Song' }) });
 check('a load for a listed track loads it', r.log.includes('load Song B'));
 
 r = rig({ running: true, human: false });
