@@ -10,6 +10,11 @@ export const ARTIST_TABS = [
         loading: "Fetching Jango UU's songs from Audius…",
         waiting: "Jango UU's songs did not load from Audius. Check the connection and open the tab again.",
     },
+    {
+        id: 'steve', label: 'STEVE STRANGE', artist: /steve\s*strange/i, pool: 'steveTracks', load: (dj) => dj.zaoCrate?.loadSteve?.(),
+        loading: "Fetching Steve Strange's songs from Audius…",
+        waiting: "Steve Strange's songs did not load from Audius. Check the connection and open the tab again.",
+    },
 ];
 
 // The artist's songs: their own pool (Audius) first, then any in the library under their name,

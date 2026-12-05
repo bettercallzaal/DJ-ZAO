@@ -1,5 +1,5 @@
 // Offline check of the off-air list.   node web/dj/ZaoCrate.test.mjs
-import { OFF_AIR, songKey, artistOffAir, offAirTrack, ONLY_SONGS, JANGO_AUDIUS, jangoSongs, ZaoCrate, HOUSE_SET, houseSongs } from './ZaoCrate.js';
+import { OFF_AIR, songKey, artistOffAir, offAirTrack, ONLY_SONGS, JANGO_AUDIUS, STEVE_AUDIUS, jangoSongs, ZaoCrate, HOUSE_SET, houseSongs } from './ZaoCrate.js';
 
 const off = new Set(OFF_AIR);
 let fail = 0;
@@ -52,6 +52,15 @@ await ZaoCrate.prototype.loadJango.call(fake);
 check(calls === 1, 'loadJango keeps what it read');
 const down = { dj: { library: {}, audius: { getUserIdTracks: async () => { throw new Error('offline'); }, getUserTracks: async () => [] } } };
 check((await ZaoCrate.prototype.loadJango.call(down)).length === 0 && !down.dj.library.jangoTracks, 'Audius down: an empty list, nothing cached');
+
+// STEVE STRANGE: his own Audius page, the same rules as Jango's
+check(STEVE_AUDIUS.id === 'mEP1ABQ' && STEVE_AUDIUS.handle === 'SteveStrange', 'Steve Strange is Audius user mEP1ABQ, handle SteveStrange');
+const sLib = {}; let sCalls = 0;
+const sFake = { dj: { library: sLib, audius: { getUserIdTracks: async (id) => { sCalls++; return id === 'mEP1ABQ' ? [J('s1', 'One'), J('s2', 'Two'), J('s2', 'Two')] : []; } } } };
+const [s1, s2] = await Promise.all([ZaoCrate.prototype.loadSteve.call(sFake), ZaoCrate.prototype.loadSteve.call(sFake)]);
+check(s1.length === 2 && s2.length === 2 && sLib.steveTracks.length === 2 && sCalls === 1, 'loadSteve fills lib.steveTracks once, one copy of each song');
+const sDown = { dj: { library: {}, audius: { getUserIdTracks: async () => { throw new Error('offline'); }, getUserTracks: async () => [] } } };
+check((await ZaoCrate.prototype.loadSteve.call(sDown)).length === 0 && !sDown.dj.library.steveTracks, 'Audius down for Steve: an empty list, nothing cached');
 
 // HOUSE: the WaveWarZ house set (ZAOresearch 2484), in set order
 const H = (id, extra = {}) => { const s = HOUSE_SET.tracks.find((t) => t.id === id); return { id, title: s.title, artist: s.artist, source: 'audius', streamUrl: 'https://x/' + id, ...extra }; };

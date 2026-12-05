@@ -16,6 +16,10 @@ export const WAVEWARZ_PLAYLIST = 'https://audius.co/CandyToyBoxYT1/playlist/wave
 // (Licence.js), so these need no signed form. The id saves a lookup; the handle is the fallback.
 export const JANGO_AUDIUS = { handle: 'jango.uu', id: 'k2YadvK', name: 'Jango UU' };
 
+// Steve Strange gets his own page the same way (Zaal, 19 Oct 2026: onboard Steve Strange, his songs
+// on Audius; desk #139). Audius user mEP1ABQ, handle SteveStrange, 44 tracks on 5 Dec 2026.
+export const STEVE_AUDIUS = { handle: 'SteveStrange', id: 'mEP1ABQ', name: 'Steve Strange' };
+
 // The HOUSE button plays this set, in this order (Zaal, 12 Nov 2026: "add this to zao mixes as a new
 // button for auto dj"). Cut from every WaveWarZ battle song on Audius by genre, tempo, wins and
 // money behind the song: ZAOresearch 2484, "House mix 01". 112 to 128 BPM, one track per artist.
@@ -272,6 +276,34 @@ export class ZaoCrate {
             })().finally(() => { this._jango = null; });
         }
         return this._jango;
+    }
+
+    // Steve Strange's songs from Audius into lib.steveTracks: the same rules as Jango's (streamable,
+    // not off air, one copy each), read once and kept. Two calls at once share one read.
+    async loadSteve(fresh = false) {
+        const lib = this.dj.library;
+        if (!lib) return [];
+        if (!fresh && (lib.steveTracks || []).length) return lib.steveTracks;
+        if (!this._steve) {
+            this._steve = (async () => {
+                const audius = this.dj.audius;
+                let raw = [];
+                try {
+                    raw = audius?.getUserIdTracks ? await audius.getUserIdTracks(STEVE_AUDIUS.id) : [];
+                } catch (e) {
+                    console.warn('[ZaoCrate] could not load Steve Strange by id:', e.message);
+                }
+                try {
+                    if (!raw.length && audius?.getUserTracks) raw = await audius.getUserTracks(STEVE_AUDIUS.handle);
+                } catch (e) {
+                    console.warn('[ZaoCrate] could not load Steve Strange from Audius:', e.message);
+                }
+                const songs = jangoSongs(raw);
+                if (songs.length) lib.steveTracks = songs;
+                return lib.steveTracks || [];
+            })().finally(() => { this._steve = null; });
+        }
+        return this._steve;
     }
 
     // The HOUSE set from Audius into lib.houseTracks, read once and kept (fresh = true reads again).
