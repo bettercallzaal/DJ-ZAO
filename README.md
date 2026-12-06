@@ -1,4 +1,4 @@
-# AURDOUR DJ
+# DJ ZAO
 
 A browser-based DJ platform with two decks, real-time mixing, effects, and streaming. Designed to be approachable for newcomers while offering full pro-level controls for experienced DJs.
 
@@ -132,7 +132,7 @@ web/
 
 ## MIDI Controller Support
 
-AURDOUR has built-in support for Pioneer DDJ series controllers (DDJ-SB, DDJ-400, DDJ-1000, and other Serato-compatible models). Any controller with "Pioneer", "DDJ", or "Serato" in its name is auto-detected via the Web MIDI API.
+DJ ZAO has built-in support for Pioneer DDJ series controllers (DDJ-SB, DDJ-400, DDJ-1000, and other Serato-compatible models). Any controller with "Pioneer", "DDJ", or "Serato" in its name is auto-detected via the Web MIDI API.
 
 ### Supported Controls
 
