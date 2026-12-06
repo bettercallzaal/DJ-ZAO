@@ -51,6 +51,7 @@
         #listen-home .lh-tag { margin: 6px 0 28px; font-size: 17px; opacity: .8; }
         #listen-home .lh-play { display: block; padding: 22px; border-radius: 999px; background: #f5c542; color: #0a0a0a;
             font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; text-decoration: none; }
+        #listen-home .lh-play[hidden] { display: none; }
         #listen-home .lh-play:active { transform: scale(.98); }
         #listen-home .lh-sub { margin: 10px 0 26px; font-size: 13px; opacity: .65; }
         #listen-home .lh-links { display: flex; flex-direction: column; gap: 10px; }
@@ -63,8 +64,8 @@
         <div class="lh-card">
             <div class="lh-logo">DJ <span>ZAO</span></div>
             <p class="lh-tag">The DJ that only plays ZAO artists.</p>
-            <a class="lh-play" href="/launch">&#9654; PLAY THE MIX</a>
-            <p class="lh-sub">WaveWarZ Africa launch mix. 13 songs, 40 minutes.</p>
+            <a class="lh-play" href="/launch" hidden>PLAY THE MIX</a>
+            <p class="lh-sub">The WaveWarZ Africa launch mix opens here as each artist gives their OK.</p>
             <div class="lh-links">
                 <a href="https://trysparkz.com/c/wavewarz-africa" target="_blank" rel="noopener">Back the artists on Sparkz</a>
                 <a href="/lobbies">Listen live in a lobby</a>
@@ -88,6 +89,14 @@
                 if (window.__showTutorialIfNew) window.__showTutorialIfNew();
             });
         })();
+    </script>
+    <script type="module">
+        import { ARTIST_OK } from './dj/ArtistOk.js';
+
+        if (ARTIST_OK.length > 0) {
+            document.querySelector('#listen-home .lh-sub').textContent = 'WaveWarZ Africa launch mix.';
+            document.querySelector('#listen-home .lh-play').hidden = false;
+        }
     </script>
     <div id="dj-app">
 
