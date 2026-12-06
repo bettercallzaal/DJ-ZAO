@@ -105,6 +105,7 @@ const APP_SHELL = [
     '/mixz.css?v=21',
     '/dj/SwitchPad.js',
     '/dj/ZaoCrate.js',
+    '/dj/ArtistOk.js',
     '/dj/DjMixz.js',
     '/dj/Workflows.js',
     '/dj/SoundBoard.js',

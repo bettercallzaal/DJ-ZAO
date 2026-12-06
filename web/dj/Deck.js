@@ -2,6 +2,7 @@
 import { cleanTitle } from './NowPlaying.js';
 import { resolveAudio } from './MusicSource.js';
 import { canPlay, licenceLine } from './Licence.js';
+import { artistOkTrack, localId } from './ArtistOk.js';
 
 export class Deck {
     constructor(id, waveformId, overviewId, options = {}) {
@@ -174,6 +175,8 @@ export class Deck {
             // Hosted music plays only with a licence (Zaal, 16 Oct 2026).
             const verdict = canPlay(json);
             if (!verdict.ok) return this._refuse(json?.metadata, verdict.reason);
+            // The one gate every load shares (ORD-1743): no artist OK, no deck. A local file is OK'd by its path only: 'local:<path>'.
+            if (!artistOkTrack({ id: localId(jsonPath) })) return this._refuse(json?.metadata, 'needs artist OK', 'NEEDS ARTIST OK');
             this.metadata = json;
             this.licence = verdict.licence;
             const audioFile = resolveAudio(jsonPath, this.metadata.audio_files?.mp3);
@@ -194,6 +197,7 @@ export class Deck {
     loadDirect(audioUrl, meta) {
         const verdict = canPlay(meta);
         if (!verdict.ok) return this._refuse(meta, verdict.reason);
+        if (!artistOkTrack(meta)) return this._refuse(meta, 'needs artist OK', 'NEEDS ARTIST OK'); // ORD-1743: the one gate every load shares
         try {
             this.licence = verdict.licence;
             this.metadata = {
@@ -232,14 +236,15 @@ export class Deck {
 
     // A track without a licence never reaches the deck. Whatever was loaded stays loaded;
     // the deck says why the new one was refused.
-    _refuse(meta, reason) {
+    _refuse(meta, reason, label = 'NOT LICENSED') {
         console.warn(`Deck ${this.id}: refused:`, reason);
         const prefix = `deck-${this.id.toLowerCase()}`;
+        if (typeof document === 'undefined') { this.onRefused?.(this, reason, meta); return false; }
         document.getElementById(prefix)?.classList.remove('loading');
         const el = document.getElementById(`${prefix}-licence`) || document.getElementById(`${prefix}-artist`);
         if (el) {
             const before = el.textContent;
-            el.textContent = 'NOT LICENSED';
+            el.textContent = label;
             el.title = reason;
             el.classList.add('licence-refused');
             setTimeout(() => { el.textContent = el.id.endsWith('-licence') ? licenceLine(this.licence) : before; el.classList.remove('licence-refused'); }, 4000);

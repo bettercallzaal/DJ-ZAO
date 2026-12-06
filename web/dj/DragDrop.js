@@ -2,6 +2,7 @@
 // Includes: improved drop zone visuals, library-to-deck drag, audio validation, recently loaded tracks
 
 import { applySheet } from './ZaoCrate.js';
+import { artistOkTrack, localId } from './ArtistOk.js';
 
 export class DragDrop {
     constructor(decks, audioRouter) {
@@ -300,6 +301,13 @@ export class DragDrop {
         if (!deck) {
             console.error(`[AUDIO:LOAD] Deck ${deckId} not found!`);
             return;
+        }
+
+        // ORD-1743: a dragged-in file has no artist OK unless 'local:<file name>' is on ARTIST_OK.
+        if (!artistOkTrack({ id: localId(file.name) })) {
+            deck._refuse(null, 'needs artist OK', 'NEEDS ARTIST OK');
+            this._showToast?.(`"${file.name}" needs its artist OK before it can play`, 'error');
+            return false;
         }
 
         console.log(`[AUDIO:LOAD] Loading file to Deck ${deckId}...`);

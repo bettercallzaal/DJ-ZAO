@@ -20,6 +20,7 @@ import { canPlay } from './Licence.js';
 import { moderate, matchRequest, chatDevice, CHAT_MAX_WAITING } from './ChatFilter.js';
 import { parseSongLink, audiusExact, songchainnMatch } from './SongLink.js';
 import { isBlocked } from './SongChainn.js';
+import { artistOkTrack } from './ArtistOk.js';
 
 export const STATE_HZ = 5;
 export const NEXT_MODES = ['smooth', 'up', 'down', 'key', 'mood', 'genre', 'double', 'wild'];
@@ -134,7 +135,7 @@ export function snapshot(dj) {
         deadair: !!dj.deadAir?.on,
         agents: dj.agents ? { n: dj.agents.connectedCount?.() || 0, muted: !!dj.agents.muted } : null,
         mixz: {
-            running: !!m.running, human: !!m.human, endless: !!m.endless, mood: m.mood || 'journey',
+            running: !!m.running, holding: !!m.holding, human: !!m.human, endless: !!m.endless, mood: m.mood || 'journey',
             index: m.index || 0, total: m.plan?.length || 0, minutes: m.minutes || 0, source: m._lastBuild?.sourceId || '',
             now: brief(now), next: brief(next),
             recipe: (m.recipe || [])[0] || '', hookhop: !!dj.flowMode?.hookHop, workflows: (m.workflows || []).slice(0, 24).map((w) => ({ id: w.id, name: String(w.name).slice(0, 40) })),
@@ -176,7 +177,7 @@ export function applyCommand(dj, cmd, host = null) {
             return 'crossfader';
         }
         case 'next': dj.switchPad?.trigger(cmd.mode); return 'next';
-        case 'load': { const track = host?.trackById(cmd.id); if (track) dj.library?.loadToDeck(track, cmd.d); return track ? 'load' : 'load-miss'; }
+        case 'load': { const track = host?.trackById(cmd.id); if (track && !artistOkTrack(track)) return 'load-refused'; if (track) dj.library?.loadToDeck(track, cmd.d); return track ? 'load' : 'load-miss'; }
         case 'mixz': if (cmd.on) mixz?.start?.(); else mixz?.stop?.(); return 'mixz';
         case 'workflow': mixz?.useWorkflow?.(cmd.id); return 'workflow';
         case 'hookhop': mixz?.setHookHop?.(cmd.on); return 'hookhop';
@@ -472,6 +473,7 @@ export class RemoteHost {
         if (!track) { say('The desk lost that list. Search again and pick the song.'); return; }
         const play = canPlay(track);
         if (!play.ok) { say(play.reason); return; }
+        if (!artistOkTrack(track)) { say('That song needs its artist OK before it can play on DJ ZAO.'); return; }
         const res = this.requests.add(phone.device, cmd, track);
         if (!res.ok) { say(res.reason); return; }
         if (!res.joined) res.request.tape = canTape(play.licence) || !play.licence;   // no licence = the DJ's own file
@@ -504,6 +506,7 @@ export class RemoteHost {
 
     _chatAdd(req, name, track) {
         if (!canPlay(track).ok || isBlocked(track.artist)) return { ok: false, reason: 'not playable' };
+        if (!artistOkTrack(track)) return { ok: false, reason: 'needs artist OK' };
         if (this._chatFull()) return { ok: false, reason: 'chat requests full' };
         const platform = req.platform === 'youtube' ? 'YouTube' : req.platform === 'twitch' ? 'Twitch' : 'chat';
         const res = this.requests.add(chatDevice(req.platform, name), { id: idOfTrack(track), name: name.slice(0, 24), note: `via ${platform}` }, track);
