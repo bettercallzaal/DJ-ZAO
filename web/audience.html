@@ -6,6 +6,9 @@
     <title>AURDOUR DJ - Live</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
+/* Phones: no text under 12px (DJ ZAO mobile, iman-desk #252). Desktop sizes are unchanged. */
+@media (max-width: 640px) { :root { --min-font: 0.75rem; } }
+
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
@@ -78,7 +81,7 @@
 
         .np-label {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.65rem;
+            font-size: max(0.65rem, var(--min-font, 0px));
             font-weight: 700;
             letter-spacing: 0.2em;
             color: #8b5cf6;
@@ -136,7 +139,7 @@
 
         .deck-card-label {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.6rem;
+            font-size: max(0.6rem, var(--min-font, 0px));
             font-weight: 700;
             letter-spacing: 0.15em;
             margin-bottom: 8px;
@@ -248,7 +251,7 @@
             padding: 10px 14px;
             border-bottom: 1px solid #222240;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.65rem;
+            font-size: max(0.65rem, var(--min-font, 0px));
             font-weight: 700;
             color: #555577;
             letter-spacing: 0.1em;
