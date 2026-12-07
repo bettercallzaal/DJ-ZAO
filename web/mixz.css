@@ -1286,12 +1286,22 @@ body:not(.pro-mode) .top-bar #master-meter { display: none; }
     #library-table td.lib-title { overflow-wrap: anywhere; }
 }
 
-/* Phones: every DJ ZAO party control is at least 44px to tap. The pro-mode mixer
-   (EQ kills, PFL, toolbar) is a desktop tool and keeps its compact sizes. */
+/* Phones: every control is at least 44px to tap, the party controls and the mixer
+   alike (simple and pro toolbars, EQ kills, test marks). */
 @media (max-width: 700px) {
   .djmixz-chip,
   .djmixz-btn,
   .djmixz-bar-btn.vote,
   .djmixz-bar-btn.swap,
-  .flow-show-pill { min-height: 44px; height: auto; }
+  .flow-show-pill,
+  .top-bar .btn-toolbar,
+  .top-bar .hookhop-btn,
+  .top-bar .wavewarz-btn,
+  .top-bar .jango-btn,
+  .top-bar .stream-page-btn,
+  body.pro-mode .btn-toolbar,
+  body.pro-mode .top-bar .btn-toolbar,
+  body.pro-mode .toolbar-select,
+  .test-mark { min-height: 44px; height: auto; }
+  .eq-kill-btn { min-width: 44px; min-height: 44px; height: auto; }
 }
