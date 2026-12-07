@@ -1257,3 +1257,31 @@ body:not(.pro-mode) .top-bar #master-meter { display: none; }
     body:not(.mz-menu-open) .top-bar > :not(.logo):not(.mz-menu-btn):not(.toolbar-group:has(#pro-mode-toggle)) { display: none !important; }
     body.mz-menu-open .top-bar > :not(.logo):not(.mz-menu-btn) { order: 3; }
 }
+
+/* Phones: every control is at least 44px to tap (DJ ZAO mobile, iman-desk #252).
+   Sliders get a 44px tall hit area while the visible track keeps its size,
+   drawn as a centred band. Desktop is unchanged. */
+@media (max-width: 640px) {
+    .top-bar .mz-menu-btn, #pro-mode-toggle, .load-file-btn, .nudge-btn,
+    .library-tab, .battle-night, .library-search, .tutorial-btn, .jump-songs, .lib-page-btn {
+        min-height: 44px;
+    }
+    .nudge-btn, .btn-load, .btn-heart { min-width: 44px; }
+    .btn-load, .btn-heart { min-height: 44px; }
+    .crossfader {
+        height: 44px;
+        background-color: transparent;
+        background-size: 100% 10px;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    .vol-fader {
+        height: 44px;
+        background: linear-gradient(var(--fader-track), var(--fader-track)) center / 100% 6px no-repeat;
+        box-shadow: none;
+    }
+    /* Bigger buttons wrap two to a row, so the song list still fits the screen. */
+    #library-table td.lib-actions { display: grid; grid-template-columns: repeat(2, 44px); gap: 4px; white-space: normal; }
+    #library-table td.lib-actions button { margin: 0; }
+    #library-table td.lib-title { overflow-wrap: anywhere; }
+}
