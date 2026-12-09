@@ -3863,7 +3863,7 @@ body:not(.pro-mode) .bottom-row {
     .auto-loop { min-width: 32px; padding: 6px 8px; }
     .fx-knobs { gap: 12px; }
     .jog-wheel { width: 100px; height: 100px; }
-    .beat-jump-btns .btn-mini { padding: 4px 6px; font-size: max(0.4rem, var(--min-font, 0px)) !important; min-width: 20px; }
+    .beat-jump-btns .btn-mini { padding: 4px 6px; font-size: max(0.4rem, var(--min-font, 0px)) !important; min-width: 44px; min-height: 44px; }
     .beat-jump-btns { gap: 1px; }
     .beat-position-indicator { font-size: max(0.5rem, var(--min-font, 0px)); min-width: 28px; }
 }
@@ -4622,7 +4622,7 @@ body.battery-saver body::before {
 
     /* Bigger toolbar elements */
     .toolbar-select {
-        min-height: 36px;
+        min-height: 44px;
         font-size: max(0.6rem, var(--min-font, 0px));
         padding: 4px 8px;
     }
