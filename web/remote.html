@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#07080c">
     <meta name="robots" content="noindex">
     <title>DJ ZAO Remote</title>
@@ -14,6 +14,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="DJ ZAO Remote">
     <style>
+/* Phones: no text under 12px (DJ ZAO mobile, iman-desk #252). Desktop sizes are unchanged. */
+@media (max-width: 640px) { :root { --min-font: 0.75rem; } }
+
         :root { --bg: #07080c; --panel: #0f1118; --hi: #161924; --line: rgba(255,255,255,.1); --text: #f1f3f8; --muted: #8a90a6; --a: #00d4ff; --b: #ff6b35; --play: #2bff9a; --cue: #ffc533; --sync: #c77dff; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overscroll-behavior: none; }
@@ -28,7 +31,7 @@
         .dot { width: 9px; height: 9px; border-radius: 50%; background: #c33; }
         .dot.live { background: var(--play); box-shadow: 0 0 10px var(--play); }
         #status { flex: 1; font-size: .78rem; color: var(--muted); }
-        #listen { min-height: 40px; padding: 0 14px; font-size: .74rem; font-weight: 800; letter-spacing: .1em; color: var(--play); border-color: rgba(43,255,154,.45); }
+        #listen { min-height: 44px; padding: 0 14px; font-size: max(.74rem, var(--min-font, 0px)); font-weight: 800; letter-spacing: .1em; color: var(--play); border-color: rgba(43,255,154,.45); }
         #listen.on { background: rgba(43,255,154,.12); }
         #listen.warn { color: var(--cue); border-color: rgba(255,197,51,.5); }
         main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 10px; }
@@ -45,16 +48,16 @@
         .bar { height: 6px; border-radius: 3px; background: var(--hi); margin: 9px 0 4px; overflow: hidden; }
         .bar i { display: block; height: 100%; width: 0; background: currentColor; }
         .A .bar { color: var(--a); } .B .bar { color: var(--b); }
-        .time { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .time { display: flex; justify-content: space-between; font-size: max(.72rem, var(--min-font, 0px)); color: var(--muted); font-variant-numeric: tabular-nums; }
         .row { display: grid; gap: 8px; margin-top: 10px; }
         .row.t { grid-template-columns: 1fr 1.4fr 1fr; }
         .row.t button { min-height: 58px; font-weight: 800; letter-spacing: .08em; }
         .b-cue { color: var(--cue); } .b-play { color: var(--play); font-size: 1.3rem; } .b-sync { color: var(--sync); }
         .row.x { grid-template-columns: repeat(3, 1fr); }
-        .row.x button { font-size: .7rem; letter-spacing: .08em; color: var(--muted); }
+        .row.x button { font-size: max(.7rem, var(--min-font, 0px)); letter-spacing: .08em; color: var(--muted); }
         .row.x button.on { color: var(--cue); }
         .xf { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 14px; }
-        .xf label { display: flex; justify-content: space-between; font-size: .7rem; letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
+        .xf label { display: flex; justify-content: space-between; font-size: max(.7rem, var(--min-font, 0px)); letter-spacing: .12em; color: var(--muted); margin-bottom: 4px; }
         input[type=range] { width: 100%; height: 44px; -webkit-appearance: none; appearance: none; background: transparent; margin: 0; touch-action: none; }
         input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--hi); }
         input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 34px; margin-top: -13px; border-radius: 9px; background: var(--text); border: 0; }
@@ -64,41 +67,41 @@
         .grid8 button { min-height: 56px; font-weight: 700; }
         .grid8 button.set { border-color: var(--cue); color: var(--cue); }
         .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
-        .card h2 { margin: 0 0 10px; font-size: .68rem; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+        .card h2 { margin: 0 0 10px; font-size: max(.68rem, var(--min-font, 0px)); letter-spacing: .14em; color: var(--muted); font-weight: 600; }
         .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .grid2 button { font-size: .78rem; font-weight: 700; letter-spacing: .04em; }
         .big { width: 100%; min-height: 60px; font-weight: 800; letter-spacing: .08em; }
         .big.go { color: var(--play); } .big.stop { color: var(--b); }
         #search { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--hi); color: var(--text); font: inherit; padding: 0 12px; margin-bottom: 8px; }
         .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-        .chips button { min-height: 36px; padding: 0 12px; font-size: .7rem; letter-spacing: .08em; color: var(--muted); border-radius: 999px; }
+        .chips button { min-height: 44px; padding: 0 12px; font-size: max(.7rem, var(--min-font, 0px)); letter-spacing: .08em; color: var(--muted); border-radius: 999px; }
         .chips button.on { color: var(--text); border-color: var(--text); }
         .track { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
         .track div { flex: 1; min-width: 0; }
         .track b, .track small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track small { color: var(--muted); }
-        .track button { min-width: 46px; min-height: 42px; font-weight: 800; }
+        .track button { min-width: 46px; min-height: 44px; font-weight: 800; }
         .track .la { color: var(--a); } .track .lb { color: var(--b); }
         nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px 0 10px; }
-        nav button { min-height: 46px; font-size: .7rem; letter-spacing: .12em; color: var(--muted); }
+        nav button { min-height: 46px; font-size: max(.7rem, var(--min-font, 0px)); letter-spacing: .12em; color: var(--muted); }
         nav button.on { color: var(--text); border-color: var(--text); }
         nav button.air { color: var(--play); }
-        .hint { font-size: .74rem; color: var(--muted); margin: 8px 2px 0; }
-        #role-btn { min-height: 36px; padding: 0 12px; font-size: .72rem; letter-spacing: .1em; color: var(--muted); }
+        .hint { font-size: max(.74rem, var(--min-font, 0px)); color: var(--muted); margin: 8px 2px 0; }
+        #role-btn { min-height: 44px; padding: 0 12px; font-size: max(.72rem, var(--min-font, 0px)); letter-spacing: .1em; color: var(--muted); }
         #role-btn.viewer { color: var(--cue); border-color: rgba(255,197,51,.4); }
         body.viewer .dj-only { display: none !important; }
         body.viewer #nav { display: none; }
         .roles { display: grid; gap: 10px; margin-top: 16px; }
         .roles button { min-height: 58px; font-weight: 800; letter-spacing: .08em; }
-        .roles small { display: block; font-weight: 400; letter-spacing: 0; color: var(--muted); font-size: .74rem; margin-top: 3px; }
-        #install-btn { min-height: 36px; padding: 0 12px; font-size: .72rem; letter-spacing: .1em; color: var(--play); border-color: rgba(43,255,154,.4); }
+        .roles small { display: block; font-weight: 400; letter-spacing: 0; color: var(--muted); font-size: max(.74rem, var(--min-font, 0px)); margin-top: 3px; }
+        #install-btn { min-height: 44px; padding: 0 12px; font-size: max(.72rem, var(--min-font, 0px)); letter-spacing: .1em; color: var(--play); border-color: rgba(43,255,154,.4); }
         .install-sheet { position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 20; max-width: 420px; margin: 0 auto; background: var(--panel); border: 1px solid rgba(43,255,154,.4); border-radius: 16px; padding: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.6); }
         .install-sheet ol { margin: 10px 0 12px; padding-left: 20px; color: var(--muted); line-height: 1.5; font-size: .9rem; }
         .install-sheet button { width: 100%; font-weight: 700; }
 
         /* The STREAM tab: run the whole set from here */
         .air { display: flex; align-items: center; gap: 10px; }
-        .air .pill { font-size: .66rem; letter-spacing: .14em; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: var(--hi); color: var(--muted); }
+        .air .pill { font-size: max(.66rem, var(--min-font, 0px)); letter-spacing: .14em; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: var(--hi); color: var(--muted); }
         .air .pill.on { background: var(--play); color: #05060a; box-shadow: 0 0 14px rgba(43,255,154,.5); }
         .air .pill.b { background: rgba(255,107,53,.18); color: var(--b); }
         .np { margin-top: 10px; }
@@ -110,11 +113,11 @@
         .prog i { display: block; height: 100%; width: 0; background: var(--play); }
         select { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--hi); color: var(--text); font: inherit; padding: 0 12px; margin-bottom: 8px; }
         .moods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
-        .moods button { min-height: 44px; font-size: .62rem; letter-spacing: .06em; color: var(--muted); }
+        .moods button { min-height: 44px; font-size: max(.62rem, var(--min-font, 0px)); letter-spacing: .06em; color: var(--muted); }
         .moods button.on { color: var(--text); border-color: var(--cue); }
         .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; min-height: 46px; padding: 0 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--hi); font-size: .78rem; }
         .toggle b { flex: none; }
-        .toggle b { font-size: .68rem; letter-spacing: .1em; color: var(--muted); }
+        .toggle b { font-size: max(.68rem, var(--min-font, 0px)); letter-spacing: .1em; color: var(--muted); }
         .toggle.on b { color: var(--play); }
         .sharebox { margin-top: 8px; font-size: .78rem; color: var(--muted); word-break: break-all; }
         .sharebox a { color: var(--a); }
@@ -123,11 +126,11 @@
         .req-who { margin-bottom: 8px; }
         #req-card input { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--hi); color: var(--text); font: inherit; padding: 0 12px; }
         #req-search { margin-bottom: 6px; }
-        #req-list .track button { min-width: 0; padding: 0 12px; font-size: .66rem; letter-spacing: .08em; }
+        #req-list .track button { min-width: 0; padding: 0 12px; font-size: max(.66rem, var(--min-font, 0px)); letter-spacing: .08em; }
         .req-mine { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
         .req-mine.onair { border-color: var(--play); box-shadow: 0 0 14px rgba(43,255,154,.25); }
         .req-mine b { display: block; font-size: .92rem; }
-        .req-mine small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; }
+        .req-mine small { display: block; color: var(--muted); font-size: max(.74rem, var(--min-font, 0px)); margin-top: 2px; }
         .req-mine .tape { margin-top: 8px; width: 100%; min-height: 48px; font-weight: 800; letter-spacing: .12em; }
         .req-mine .tape.rec { color: #ff4d6d; border-color: #ff4d6d; }
         .req-board { margin-top: 8px; font-size: .76rem; color: var(--muted); }
@@ -146,13 +149,13 @@
         .artist { font-size: clamp(.68rem, 1.7dvh, .8rem); }
         .bar { margin: clamp(4px, 1dvh, 9px) 0 3px; }
         .row { gap: clamp(6px, 1.6vw, 10px); margin-top: clamp(5px, 1.1dvh, 10px); }
-        .row.t button { min-height: clamp(42px, 8.2dvh, 72px); font-size: clamp(.8rem, 2.1dvh, 1rem); }
+        .row.t button { min-height: clamp(44px, 8.2dvh, 72px); font-size: clamp(.8rem, 2.1dvh, 1rem); }
         .row.t .b-play { font-size: clamp(1rem, 2.8dvh, 1.35rem); }
-        .row.x button { min-height: clamp(34px, 5.6dvh, 50px); font-size: clamp(.6rem, 1.5dvh, .72rem); }
+        .row.x button { min-height: clamp(44px, 5.6dvh, 50px); font-size: max(clamp(.6rem, 1.5dvh, .72rem), var(--min-font, 0px)); }
         .xf { padding: clamp(5px, 1dvh, 10px) 12px clamp(7px, 1.4dvh, 14px); }
-        .xf input[type=range] { height: clamp(34px, 5.5dvh, 48px); }
+        .xf input[type=range] { height: clamp(44px, 5.5dvh, 48px); }
         nav { padding: clamp(5px, 1dvh, 8px) 0 clamp(6px, 1.2dvh, 10px); }
-        nav button { min-height: clamp(38px, 5.6dvh, 48px); }
+        nav button { min-height: clamp(44px, 5.6dvh, 48px); }
         .grid8 button { min-height: clamp(48px, 8dvh, 72px); }
 
         @media (max-height: 560px) and (orientation: portrait) { #tab-mix .row.x { display: none; } .artist { display: none; } }
@@ -164,11 +167,11 @@
             #tab-mix .deck.B { grid-column: 2; grid-row: 1; }
             #tab-mix .xf { grid-column: 1 / -1; grid-row: 2; padding: 2px 12px 6px; }
             #tab-mix .xf label { display: none; }
-            .row.t button { min-height: clamp(38px, 15dvh, 64px); }
-            .row.x button { min-height: clamp(30px, 10dvh, 44px); }
-            .xf input[type=range] { height: clamp(30px, 11dvh, 44px); }
+            .row.t button { min-height: clamp(44px, 15dvh, 64px); }
+            .row.x button { min-height: 44px; }
+            .xf input[type=range] { height: 44px; }
             nav { padding: 3px 0 5px; }
-            nav button { min-height: clamp(30px, 9dvh, 40px); }
+            nav button { min-height: 44px; }
             #tab-pads, #tab-tracks, #tab-stream { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
             #tab-pads > .card, #tab-tracks > .card, #tab-stream > .card { margin-top: 0 !important; }
             #tab-pads .hint { grid-column: 1 / -1; }
@@ -241,7 +244,7 @@
 
         <section id="tab-stream" class="hidden">
             <div class="card">
-                <div class="air"><span class="pill" id="air-pill">OFF AIR</span><span class="pill b" id="mixz-pill">DJ ZAO OFF</span><span style="flex:1"></span><button id="agents-btn" class="dj-only" style="display:none;min-height:40px;padding:0 14px;font-size:.72rem;font-weight:800;letter-spacing:.1em"></button><button id="live-btn" class="dj-only" style="min-height:40px;padding:0 14px;font-size:.72rem;font-weight:800;letter-spacing:.1em">GO LIVE</button></div>
+                <div class="air"><span class="pill" id="air-pill">OFF AIR</span><span class="pill b" id="mixz-pill">DJ ZAO OFF</span><span style="flex:1"></span><button id="agents-btn" class="dj-only" style="display:none;min-height:44px;padding:0 14px;font-size:max(.72rem, var(--min-font, 0px));font-weight:800;letter-spacing:.1em"></button><button id="live-btn" class="dj-only" style="min-height:44px;padding:0 14px;font-size:max(.72rem, var(--min-font, 0px));font-weight:800;letter-spacing:.1em">GO LIVE</button></div>
                 <div class="np"><b id="np-title">Nothing playing</b><small id="np-artist"></small><div class="prog"><i id="np-prog"></i></div><div class="next" id="np-next"></div></div>
             </div>
             <div class="card" id="req-card" style="margin-top:10px"><h2>REQUEST LINE</h2>
@@ -285,7 +288,7 @@
                 <div class="sharebox hidden" id="st-sharebox"></div>
             </div>
             <div class="card dj-only" style="margin-top:10px"><h2>LEVELS</h2>
-                <div class="xf" style="border:0;padding:0"><label><span>MASTER</span><button id="mute-btn" type="button" class="dj-only" style="min-height:32px;padding:0 12px;font-size:.7rem;font-weight:800;letter-spacing:.1em">MUTE</button></label><input type="range" id="master" min="0" max="1000" value="800"></div>
+                <div class="xf" style="border:0;padding:0"><label><span>MASTER</span><button id="mute-btn" type="button" class="dj-only" style="min-height:44px;padding:0 12px;font-size:max(.7rem, var(--min-font, 0px));font-weight:800;letter-spacing:.1em">MUTE</button></label><input type="range" id="master" min="0" max="1000" value="800"></div>
                 <div class="xf" style="border:0;padding:0"><label><span>DECK A</span></label><input type="range" id="vol-A" min="0" max="1000" value="800"></div>
                 <div class="xf" style="border:0;padding:0"><label><span>DECK B</span></label><input type="range" id="vol-B" min="0" max="1000" value="800"></div>
             </div>
