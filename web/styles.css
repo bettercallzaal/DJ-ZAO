@@ -4565,14 +4565,14 @@ body.battery-saver body::before {
     }
 
     .btn-toolbar.btn-sm {
-        min-height: 36px;
-        min-width: 36px;
+        min-height: 44px;
+        min-width: 44px;
         padding: 6px 10px;
     }
 
     .btn-mini {
-        min-height: 36px;
-        min-width: 36px;
+        min-height: 44px;
+        min-width: 44px;
         padding: 6px 12px;
         font-size: max(0.6rem, var(--min-font, 0px));
     }
