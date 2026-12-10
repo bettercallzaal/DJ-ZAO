@@ -20,7 +20,7 @@ Brandon Ducar runs the artist clearance outreach on behalf of DJ ZAO, with Zaal 
 |---|---|
 | Brandon | Sends the asks on behalf of DJ ZAO, Zaal cc'd. Keeps the tracker current on each reply. |
 | Zaal | Cc'd on every ask. Answers any artist question about DJ ZAO. Makes the call on anything unusual. |
-| DJ ZAO agents | Keep this page and the playlists in step with the tracker. A track with no yes stays off the public stream. |
+| DJ ZAO agents | Keep this page and the playlists in step with the tracker. Once the app checks clearance, a track with no yes comes off the public stream. Today the stream does not check yet: HOUSE and Jango tracks load without a clearance check (`web/dj/ZaoCrate.js`). |
 
 Artist contact details live in the private CRM, never in this public repo.
 
