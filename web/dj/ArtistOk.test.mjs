@@ -17,7 +17,8 @@ console.log('ArtistOk');
 const tr = (id) => ({ id, title: 'T' + id, artist: 'A' + id, source: 'audius', streamUrl: 'x' });
 const okRow = (id) => ({ id, artist: 'A', title: 'T', okBy: 'IMan', okOn: '2026-12-06' });
 
-check('shipped list is empty: 0 artist OKs on file', Array.isArray(ARTIST_OK) && ARTIST_OK.length === 0);
+check('every shipped OK names who confirmed it and when', Array.isArray(ARTIST_OK) && ARTIST_OK.every((o) => o.id && o.okBy && /^\d{4}-\d{2}-\d{2}$/.test(o.okOn)));
+check('shipped OKs today: only IMan Afrikah songs, OK\'d by IMan', ARTIST_OK.length === 4 && ARTIST_OK.every((o) => o.artist === 'IMan Afrikah' && o.okBy === 'IMan'));
 check('no OK: no track is OK', !artistOkTrack(tr('W0V7J0')) && onlyArtistOk([tr('W0V7J0')]).length === 0);
 check('every HOUSE set song is off while the list is empty', HOUSE_SET.tracks.every((s) => !artistOkTrack(s)));
 check('an OK row lets its track through, others stay out', onlyArtistOk([tr('a'), tr('b')], [okRow('a')]).map((t) => t.id).join() === 'a');
