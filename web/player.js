@@ -58,6 +58,9 @@ import { DjMixz } from './dj/DjMixz.js';
 import { CloudSync } from './dj/CloudSync.js';
 import { PluginManager } from './dj/PluginManager.js';
 import { TravelMode } from './dj/TravelMode.js';
+import { LearnMode } from './dj/LearnMode.js';
+import { TransitionMacro } from './dj/TransitionMacro.js';
+import { MixClock } from './dj/MixClock.js';
 import { BeatGridOverlay } from './dj/BeatGridOverlay.js';
 import { Archive } from './dj/Archive.js';
 import { ArtistTab } from './dj/ArtistTab.js';
@@ -191,6 +194,9 @@ class DJPlayer {
 
         // Travel Mode — touch-optimized mobile/tablet DJ mode
         this.travelMode = safeInit('TravelMode', () => new TravelMode(this));
+        this.learnMode = safeInit('LearnMode', () => new LearnMode(this));
+        this.transitionMacro = safeInit('TransitionMacro', () => new TransitionMacro(this));
+        this.mixClock = safeInit('MixClock', () => new MixClock(this));
 
         // Beat Grid Overlay — visual beat markers, hot cue markers, loop highlights, phase meter
         this.beatGridOverlay = safeInit('BeatGridOverlay', () => new BeatGridOverlay(this.decks.A, this.decks.B));
