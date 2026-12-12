@@ -118,6 +118,7 @@ const APP_SHELL = [
     '/dj/LearnShow.js',
     '/dj/TransitionMacro.js',
     '/dj/MixClock.js',
+    '/dj/MixMatch.js',
     '/manifest.webmanifest',
 ];
 
