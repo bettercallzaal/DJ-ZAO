@@ -1,8 +1,8 @@
 // ArtistOk.js - the list of songs whose artist has said OK to streaming on DJ ZAO.
 //
 // ORD-1743 (Zaal): a song with no artist OK stays off the public stream. Nothing plays on DJ ZAO's
-// sets, requests or replay page unless it is on ARTIST_OK below. The list starts EMPTY on purpose:
-// 0 of 50 tracks have a confirmed OK today (iman-desk PR 246). While it is empty the stream shows
+// sets, requests or replay page unless it is on ARTIST_OK below. The list started EMPTY on purpose:
+// 0 of 50 tracks had a confirmed OK (iman-desk PR 246); 12 Dec: IMan OK'd his own 4. While it is empty the stream shows
 // a holding card (StreamView.js) and never crashes.
 //
 // To add an OK'd song, add one line to ARTIST_OK, in a PR:
@@ -13,7 +13,13 @@
 //          no named confirmer does not count.
 // Remove the line to take a song off air again. OFF_AIR in ZaoCrate.js still wins over this list.
 
-export const ARTIST_OK = [];
+export const ARTIST_OK = [
+    // IMan Afrikah's own songs: he is the artist and said OK himself (12 Dec 2026).
+    { id: 'GxGqMOx', artist: 'IMan Afrikah', title: 'COC V2', okBy: 'IMan', okOn: '2026-12-12' },
+    { id: 'mOdAE2', artist: 'IMan Afrikah', title: 'BetterCallZaal', okBy: 'IMan', okOn: '2026-12-12' },
+    { id: '2AYk2X0', artist: 'IMan Afrikah', title: 'OHNAHJI', okBy: 'IMan', okOn: '2026-12-12' },
+    { id: 'QZlgPd3', artist: 'IMan Afrikah', title: 'C.O.C SONG', okBy: 'IMan', okOn: '2026-12-12' },
+];
 
 export const HOLDING = { title: 'DJ ZAO', artist: 'Waiting on artist OKs', note: 'No song plays until its artist has said OK.' };
 
