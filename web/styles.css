@@ -3739,6 +3739,7 @@ body:not(.pro-mode) .bottom-row {
 @media (max-width: 640px) {
     .tutorial-actions { flex-wrap: wrap; }
     #tutorial-learn { flex: 1 0 100%; order: -1; }
+    .tutorial-tooltip.tutorial-center { width: calc(100vw - 60px); }
 }
 
 .tutorial-btn-skip:hover {
