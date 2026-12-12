@@ -5,6 +5,8 @@
 // playing. A transition recorded A into B plays B into A mirrored.
 // Pure parts (compress, mirror, valuesAt, toBeats) run under node: see TransitionMacro.test.mjs.
 
+import { dock } from './LearnMode.js';
+
 export const CONTROLS = ['vol-a', 'vol-b', 'eq-a-high', 'eq-a-mid', 'eq-a-low', 'eq-b-high', 'eq-b-mid', 'eq-b-low', 'crossfader'];
 const KEY = 'djzao-transitions';
 const SAMPLE_MS = 50;
@@ -154,14 +156,14 @@ export class TransitionMacro {
 
     _build() {
         const btn = document.createElement('button');
-        btn.id = 'macro-btn'; btn.type = 'button'; btn.className = 'learn-btn macro-btn';
+        btn.id = 'macro-btn'; btn.type = 'button';
         btn.textContent = 'MY TRANSITIONS'; btn.setAttribute('aria-expanded', 'false');
         btn.addEventListener('click', () => {
             this.panel.hidden = !this.panel.hidden;
             btn.setAttribute('aria-expanded', String(!this.panel.hidden));
             if (!this.panel.hidden) this._render();
         });
-        document.body.appendChild(btn);
+        dock(btn, 'learn-btn macro-btn');
         const p = document.createElement('section');
         p.id = 'macro-panel'; p.className = 'learn-panel macro-panel'; p.hidden = true; p.setAttribute('aria-live', 'polite');
         document.body.appendChild(p);

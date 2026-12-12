@@ -128,6 +128,13 @@ export function snapshot(decks, doc) {
     };
 }
 
+// In the top bar next to LIBRARY when there is one, so it never sits over the decks or the song list.
+export function dock(btn, floatClass) {
+    const lib = document.getElementById('library-open');
+    if (lib && lib.parentNode) { btn.className = 'btn-toolbar btn-sm learn-tb'; lib.parentNode.insertBefore(btn, lib); }
+    else { btn.className = floatClass; document.body.appendChild(btn); }
+}
+
 // The panel. Opens from the LEARN button; polls the mixer only while open.
 export class LearnMode {
     constructor(djPlayer) {
@@ -142,13 +149,12 @@ export class LearnMode {
     _build() {
         const btn = document.createElement('button');
         btn.id = 'learn-mode-btn';
-        btn.className = 'learn-btn';
         btn.type = 'button';
         btn.textContent = 'LEARN';
         btn.title = 'Learn mode: a guided mix, step by step';
         btn.setAttribute('aria-expanded', 'false');
         btn.addEventListener('click', () => this.toggle());
-        document.body.appendChild(btn);
+        dock(btn, 'learn-btn');
 
         const p = document.createElement('section');
         p.id = 'learn-panel';
@@ -173,7 +179,8 @@ export class LearnMode {
         st.textContent = `
             .learn-btn{position:fixed;left:16px;bottom:16px;z-index:900;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #00d4ff;background:#0a0f1a;color:#00d4ff;font-weight:700;letter-spacing:.08em;cursor:pointer}
             .learn-btn[aria-expanded="true"]{background:#00d4ff;color:#0a0f1a}
-            .learn-panel{position:fixed;left:16px;bottom:72px;z-index:900;width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:16px;border-radius:12px;background:#0a0f1aee;border:1px solid #1d2a3f;color:#e8eef8;font-size:14px;line-height:1.45;box-shadow:0 8px 32px #0008}
+            .learn-tb[aria-expanded="true"]{color:#00d4ff;border-color:#00d4ff}
+            .learn-panel{position:fixed;left:16px;top:64px;z-index:900;width:min(360px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:16px;border-radius:12px;background:#0a0f1aee;border:1px solid #1d2a3f;color:#e8eef8;font-size:14px;line-height:1.45;box-shadow:0 8px 32px #0008}
             .learn-head{display:flex;align-items:center;gap:8px}.learn-count{opacity:.7;margin-left:auto;font-size:12px}
             .learn-x{min-width:44px;min-height:44px;background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
             .learn-panel h3{margin:8px 0 4px;font-size:18px;color:#00d4ff}.learn-hint{color:#ffcf5a;min-height:1.2em}
