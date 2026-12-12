@@ -114,6 +114,12 @@ const APP_SHELL = [
     '/dj/PluginManager.js',
     '/dj/bpm-worker.js',
     '/dj/TravelMode.js',
+    '/dj/LearnMode.js',
+    '/dj/LearnShow.js',
+    '/dj/TransitionMacro.js',
+    '/dj/MixClock.js',
+    '/dj/MixMatch.js',
+    '/dj/HearthLink.js',
     '/manifest.webmanifest',
 ];
 
