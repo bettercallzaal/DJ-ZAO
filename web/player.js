@@ -58,6 +58,7 @@ import { DjMixz } from './dj/DjMixz.js';
 import { CloudSync } from './dj/CloudSync.js';
 import { PluginManager } from './dj/PluginManager.js';
 import { TravelMode } from './dj/TravelMode.js';
+import { HearthLink } from './dj/HearthLink.js';
 import { MixMatch } from './dj/MixMatch.js';
 import { LearnMode } from './dj/LearnMode.js';
 import { TransitionMacro } from './dj/TransitionMacro.js';
@@ -195,6 +196,7 @@ class DJPlayer {
 
         // Travel Mode — touch-optimized mobile/tablet DJ mode
         this.travelMode = safeInit('TravelMode', () => new TravelMode(this));
+        this.hearthLink = safeInit('HearthLink', () => new HearthLink());
         this.mixMatch = safeInit('MixMatch', () => new MixMatch(this, this.harmonic));
         this.learnMode = safeInit('LearnMode', () => new LearnMode(this));
         this.transitionMacro = safeInit('TransitionMacro', () => new TransitionMacro(this));
