@@ -1413,6 +1413,7 @@
             <p class="tutorial-desc" id="tutorial-desc"></p>
             <div class="tutorial-actions">
                 <button class="tutorial-btn tutorial-btn-skip" id="tutorial-skip">Skip</button>
+                <button class="tutorial-btn tutorial-btn-skip" id="tutorial-learn" hidden>Learn by mixing</button>
                 <button class="tutorial-btn tutorial-btn-next" id="tutorial-next">Next</button>
             </div>
         </div>
@@ -1548,6 +1549,7 @@
             nextBtn: document.getElementById('tutorial-next'),
             skipBtn: document.getElementById('tutorial-skip'),
             restartBtn: document.getElementById('tutorial-restart'),
+            learnBtn: document.getElementById('tutorial-learn'),
             step: 0,
 
             steps: [
@@ -1559,7 +1561,7 @@
                 {
                     target: '#deck-a .deck-header',
                     title: 'Meet Deck A',
-                    desc: 'Each deck shows the track name, BPM, and key. You have two decks — A on the left, B on the right — to mix between.',
+                    desc: 'Each deck shows the track name, BPM, and key. You have two decks to mix between: A on the left, B on the right.',
                 },
                 {
                     target: '[data-tutorial="transport"]',
@@ -1615,6 +1617,8 @@
                 this.title.textContent = s.title;
                 this.desc.textContent = s.desc;
                 this.nextBtn.textContent = this.step === this.steps.length - 1 ? 'Get Started' : 'Next';
+                // First card only: skip the reading and do a real mix with Learn mode.
+                if (this.learnBtn) this.learnBtn.hidden = this.step !== 0 || !window._djPlayer?.learnMode;
 
                 // Step dots
                 this.indicator.innerHTML = this.steps.map((_, i) =>
@@ -1687,6 +1691,10 @@
 
         tutorial.nextBtn?.addEventListener('click', () => tutorial.next());
         tutorial.skipBtn?.addEventListener('click', () => tutorial.hide());
+        tutorial.learnBtn?.addEventListener('click', () => {
+            tutorial.hide();
+            window._djPlayer?.learnMode?.toggle(true);
+        });
         tutorial.restartBtn?.addEventListener('click', () => {
             localStorage.removeItem(TUTORIAL_KEY);
             tutorial.show();
