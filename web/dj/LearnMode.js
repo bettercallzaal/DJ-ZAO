@@ -4,6 +4,8 @@
 // same faders, so any mapped controller, DDJ-SB3 included, is followed with no extra code).
 // The checks are plain functions of a snapshot, so they are tested without a browser.
 
+import { LearnShow, canShow } from './LearnShow.js';
+
 export const LOW_KILL = -18;   // dB on the LOW knob that counts as "bass out"
 export const BPM_CLOSE = 0.5;  // BPM gap that counts as matched
 
@@ -168,12 +170,16 @@ export class LearnMode {
             <h3 id="learn-title"></h3>
             <p id="learn-say"></p>
             <p class="learn-hint" id="learn-hint"></p>
+            <div class="learn-acts"><button type="button" id="learn-show">Show me</button><button type="button" id="learn-auto">Auto: do the whole mix</button></div>
+            <p class="learn-note" id="learn-note"></p>
             <ol class="learn-steps" id="learn-steps"></ol>
             <button type="button" class="learn-again" id="learn-again">Start over</button>`;
         document.body.appendChild(p);
         this.panel = p;
         p.querySelector('#learn-close').addEventListener('click', () => this.toggle(false));
-        p.querySelector('#learn-again').addEventListener('click', () => { this.done = []; this.tick(); });
+        p.querySelector('#learn-again').addEventListener('click', () => { this._halt(); this.done = []; this._note(''); this.tick(); });
+        p.querySelector('#learn-show').addEventListener('click', () => this.showMe());
+        p.querySelector('#learn-auto').addEventListener('click', () => this.auto());
 
         const st = document.createElement('style');
         st.textContent = `
@@ -185,9 +191,55 @@ export class LearnMode {
             .learn-x{min-width:44px;min-height:44px;background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
             .learn-panel h3{margin:8px 0 4px;font-size:18px;color:#00d4ff}.learn-hint{color:#ffcf5a;min-height:1.2em}
             .learn-steps{margin:8px 0;padding-left:20px;font-size:12px;opacity:.85}.learn-steps .ok{color:#3ddc84;text-decoration:line-through}.learn-steps .now{color:#fff;font-weight:700}
+            .learn-acts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.learn-acts button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #00d4ff;background:#0d2230;color:#00d4ff;font-weight:700;cursor:pointer}
+            .learn-acts button.on{background:#00d4ff;color:#0a0f1a}.learn-note{font-size:12px;opacity:.85;min-height:1em}
             .learn-again{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #1d2a3f;background:#121a29;color:inherit;cursor:pointer}
             @media (prefers-reduced-motion:no-preference){.learn-panel h3{transition:color .2s}}`;
         document.head.appendChild(st);
+    }
+
+    _note(t) { const n = this.panel?.querySelector('#learn-note'); if (n) n.textContent = t; }
+    _halt() {
+        this.runner?.stop(); this.runner = null; this.autoOn = false;
+        this.panel?.querySelector('#learn-auto')?.classList.remove('on');
+        this.panel?.querySelector('#learn-show')?.classList.remove('on');
+    }
+
+    // Do the current step on the real mixer once, so it can be watched and then copied.
+    async showMe() {
+        if (this.runner) { this._halt(); this._note('Stopped.'); return; }
+        const s = snapshot(this.dj?.decks, document);
+        const i = nextStep(this.done, s);
+        if (i >= LESSON.length) { this._note('The mix is done. Start over to run it again.'); return; }
+        const why = canShow(LESSON[i].id, s);
+        if (why) { this._note(why); return; }
+        this.runner = new LearnShow(this.dj?.decks, document);
+        this.panel.querySelector('#learn-show').classList.add('on');
+        this._note('Watch the faders. Then try the next one yourself.');
+        await this.runner.run(LESSON[i].id);
+        this._halt();
+        this.tick();
+    }
+
+    // Every step in a row: a full mix done for you, on the beat.
+    async auto() {
+        if (this.autoOn) { this._halt(); this._note('Auto stopped. Take it from here.'); return; }
+        this.autoOn = true;
+        this.panel.querySelector('#learn-auto').classList.add('on');
+        this._note('Auto is mixing. Tap again to take over at any step.');
+        while (this.autoOn) {
+            const s = snapshot(this.dj?.decks, document);
+            const i = nextStep(this.done, s);
+            if (i >= LESSON.length) { this._note('Auto finished the mix. Now try it yourself: Start over.'); break; }
+            const why = canShow(LESSON[i].id, s);
+            if (why) { this._note(why + ' Auto carries on after that.'); await new Promise((r) => setTimeout(r, 500)); continue; }
+            this.runner = new LearnShow(this.dj?.decks, document);
+            await this.runner.run(LESSON[i].id);
+            this.runner = null;
+            this.tick();
+            await new Promise((r) => setTimeout(r, 400));
+        }
+        this._halt();
     }
 
     toggle(force) {
@@ -196,6 +248,7 @@ export class LearnMode {
         document.getElementById('learn-mode-btn')?.setAttribute('aria-expanded', String(this.open));
         clearInterval(this.timer);
         this.timer = null;
+        if (!this.open) this._halt();
         if (this.open) { this.tick(); this.timer = setInterval(() => this.tick(), 250); }
     }
 
