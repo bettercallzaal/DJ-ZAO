@@ -2,7 +2,8 @@
 import { ARTIST_OK, HOLDING, okIds, artistOkTrack, onlyArtistOk } from './ArtistOk.js';
 import { tracksFrom, DjMixz } from './DjMixz.js';
 import { streamCard } from './StreamView.js';
-import { HOUSE_SET } from './ZaoCrate.js';
+import { HOUSE_SET, offAirTrack } from './ZaoCrate.js';
+import { isVerified, isBlocked } from './SongChainn.js';
 import { Deck } from './Deck.js';
 import { DragDrop } from './DragDrop.js';
 import { Library } from './Library.js';
@@ -18,9 +19,10 @@ const tr = (id) => ({ id, title: 'T' + id, artist: 'A' + id, source: 'audius', s
 const okRow = (id) => ({ id, artist: 'A', title: 'T', okBy: 'IMan', okOn: '2026-12-06' });
 
 check('every shipped OK names who confirmed it and when', Array.isArray(ARTIST_OK) && ARTIST_OK.every((o) => o.id && o.okBy && /^\d{4}-\d{2}-\d{2}$/.test(o.okOn)));
-check('shipped OKs today: only IMan Afrikah songs, OK\'d by IMan', ARTIST_OK.length === 4 && ARTIST_OK.every((o) => o.artist === 'IMan Afrikah' && o.okBy === 'IMan'));
+check('shipped OKs: only roster artists, all OK\'d by IMan, no id twice', ARTIST_OK.length > 4 && ARTIST_OK.every((o) => isVerified(o.artist) && !isBlocked(o.artist) && o.okBy === 'IMan') && okIds().size === ARTIST_OK.length);
+check('shipped OKs: nothing off air, and no NDA or N3M3SIS song', ARTIST_OK.every((o) => !offAirTrack(o) && !/\bnda\b|n3m|nemesis/i.test(o.artist + ' ' + o.title)));
 check('no OK: no track is OK', !artistOkTrack(tr('W0V7J0')) && onlyArtistOk([tr('W0V7J0')]).length === 0);
-check('every HOUSE set song is off while the list is empty', HOUSE_SET.tracks.every((s) => !artistOkTrack(s)));
+check('HOUSE set songs stay off unless the artist is on the roster', HOUSE_SET.tracks.every((s) => !artistOkTrack(s) || isVerified(s.artist)));
 check('an OK row lets its track through, others stay out', onlyArtistOk([tr('a'), tr('b')], [okRow('a')]).map((t) => t.id).join() === 'a');
 check('ids compare as text (number vs string)', artistOkTrack({ id: 7 }, [okRow('7')]));
 check('a row with no okBy or no okOn does not count', okIds([{ id: 'a', okOn: 'x' }, { id: 'b', okBy: 'x' }, { id: 'c' }]).size === 0);

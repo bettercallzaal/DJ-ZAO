@@ -60,8 +60,10 @@ const fakeFetch = async (url) => {
     if (url === 'https://zaomixz.vercel.app/data/my_demo.json') return { ok: true, json: async () => ({ metadata: { title: 'My demo' }, audio_files: { mp3: 'music/my_demo.mp3' } }) };
     return { ok: false, json: async () => ({}) };
 };
+const shipped = ARTIST_OK.splice(0); // the roster has these songs OK'd: empty the list to test the gate itself
 const unOk = await resolveTracks(decodeMix(enc), fakeFetch, 'https://zaomixz.vercel.app/');
 check('no artist OK: SongChainn and Audius songs in a replay link do not stream', unOk[0].stream === null && unOk[1].stream === null && unOk[0].title === 'A song that does not play on DJ ZAO' && unOk[1].title === 'A song that does not play on DJ ZAO');
+ARTIST_OK.push(...shipped);
 for (const id of ['94e4377c-bb84-4bea-8b3f-324e1aded3e5', 'D7KyD']) ARTIST_OK.push({ id: id.includes('-') ? 'songchainn:' + id : id, okBy: 'test', okOn: '2026-12-05' });
 calls.length = 0;
 const tracks = await resolveTracks(decodeMix(enc), fakeFetch, 'https://zaomixz.vercel.app/');
