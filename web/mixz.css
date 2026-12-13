@@ -958,6 +958,15 @@ body.pro-mode #pro-mode-toggle { height: 34px; padding: 3px; }
 
 /* Host a lobby (Settings) */
 .dj-lobby-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+/* Agents box (Settings > Agents): one row per agent, its song picks switch and REMOVE */
+.dj-agent { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 0; border-top: 1px solid var(--mz-line-hi); }
+.dj-agent .dj-setting-text { flex: 1 1 120px; }
+.dj-agent-grant { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: max(0.74rem, var(--min-font, 0px)); color: var(--mz-text); cursor: pointer; }
+.dj-agent-grant input { width: 20px; height: 20px; accent-color: var(--mz-play); }
+.dj-agent button { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; padding: 6px 12px; font: inherit; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
+.dj-agent button, .dj-agents > .dj-lobby-row button { min-height: 44px; }
+.dj-agent-key { margin-top: 8px; }
+.dj-agent-key input { flex: 1 1 200px; font-family: var(--font-mono); font-size: max(0.7rem, var(--min-font, 0px)); }
 .dj-lobby-row input { flex: 1; min-width: 0; background: var(--bg-dark, #0b0d12); color: inherit; border: 1px solid rgba(255,255,255,.15); border-radius: 6px; padding: 6px 8px; font: inherit; }
 .dj-lobby-row button { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; padding: 6px 12px; font: inherit; font-weight: 700; letter-spacing: .08em; cursor: pointer; }
 .dj-lobby-link { word-break: break-all; }

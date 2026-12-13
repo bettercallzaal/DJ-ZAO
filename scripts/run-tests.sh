@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run every offline test: web/dj/*.test.mjs and pipeline/feedback_api.test.cjs.
+# Run every offline test: web/dj/*.test.mjs, agent/*.test.mjs and pipeline/feedback_api.test.cjs.
 # A file fails if it exits non-zero, never prints its summary line ("N passed, M failed" or
 # "all passed"), or prints one with failures: a test that crashes before it reports, or that
 # exits 0 by mistake after a failure, cannot pass.
@@ -7,7 +7,7 @@
 set -u
 shopt -s nullglob
 cd "$(dirname "$0")/.."
-files=(web/dj/*.test.mjs pipeline/feedback_api.test.cjs)
+files=(web/dj/*.test.mjs agent/*.test.mjs pipeline/feedback_api.test.cjs)
 [ -f pipeline/feedback_api.test.cjs ] || files=("${files[@]:0:${#files[@]}-1}")
 [ "${#files[@]}" -gt 0 ] || { echo "no test files found"; exit 2; }
 ran=0; bad=0

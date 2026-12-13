@@ -20,7 +20,7 @@ const byId = Object.fromEntries(DJ_SETTINGS.map((s) => [s.id, s]));
 const empty = () => null;
 
 console.log('Settings: the switches on the panel');
-check('the four real switches, auto-play requests first', DJ_SETTINGS.map((s) => s.id).join() === 'auto-requests,dead-air,lights,pro');
+check('the five real switches, auto-play requests first, agents last', DJ_SETTINGS.map((s) => s.id).join() === 'auto-requests,dead-air,lights,pro,agents');
 for (const s of DJ_SETTINGS) check(`${s.label}: with nothing saved it reads its safe default (${s.safe ? 'on' : 'off'})`, s.read(empty) === s.safe);
 
 console.log('Settings: each default is the one its own module uses');
@@ -50,7 +50,7 @@ check('PRO view presses the PRO toggle only when it is not already in that state
 console.log('Settings: what the panel shows');
 const html = djSettingsHtml((k) => (k === 'mixz-lights' ? 'off' : k === 'mixz-auto-requests' ? 'on' : null));
 check('every switch has its label and its one-line hint', DJ_SETTINGS.every((s) => html.includes(`<b>${s.label}</b>`) && html.includes(s.hint)));
-check('and its safe default', (html.match(/Safe default: off/g) || []).length === 3 && (html.match(/Safe default: on/g) || []).length === 1);
+check('and its safe default', (html.match(/Safe default: off/g) || []).length === 4 && (html.match(/Safe default: on/g) || []).length === 1);
 check('each box shows the saved value (auto-play on, lights off)', /data-setting="auto-requests" checked/.test(html) && !/data-setting="lights" checked/.test(html));
 
 console.log('Settings: words never shown from chat');
@@ -70,6 +70,38 @@ console.log('Settings: words never shown from chat');
     onChange({ target: { id: 'dj-chat-block', value: 'spam,\n scam ' } });
     document.getElementById = realGet;
     check('typing in the box saves the tidied list where the desk reads it', store.get(CHAT_BLOCK_KEY) === 'spam\nscam');
+}
+
+console.log('Settings: Agents');
+{
+    const { agentsHtml, AGENTS_ON_KEY, Settings } = await import('./Settings.js');
+    check('Agents starts off with nothing saved', byId.agents.read(empty) === false && byId.agents.safe === false);
+    check('it is on only when "on" is saved', byId.agents.read((k) => (k === AGENTS_ON_KEY ? 'on' : null)) === true);
+    check('the desk reads the same key at start and flips it through setAgents (player.js)', src('../player.js').includes('AGENTS_ON_KEY') && src('../player.js').includes('setAgents(on)'));
+    let flipped = null;
+    byId.agents.apply({ setAgents: (on) => { flipped = on; } }, true);
+    check('flipping the switch goes through the desk\'s setAgents', flipped === true);
+    const html = agentsHtml([{ id: 'a1', name: '<DJ>', connected: true, perms: { next: true } }, { id: 'a2', name: 'Other', connected: false, perms: {} }]);
+    check('each agent shows with its state, names escaped', html.includes('&lt;DJ&gt;') && !html.includes('<DJ>') && html.includes('Connected') && html.includes('Not connected'));
+    check('song picks show granted or not, per agent', /data-agent-grant="a1" checked/.test(html) && !/data-agent-grant="a2" checked/.test(html));
+    check('every agent has REMOVE, and there is ADD AGENT', html.includes('data-agent-remove="a1"') && html.includes('data-agent-remove="a2"') && html.includes('id="dj-agent-add"'));
+    check('no key shows unless one was just made', !html.includes('dj-agent-key'));
+    const fresh = agentsHtml([], { name: 'DJ ZAO agent', key: 'mza1.0123' });
+    check('a new key shows once, read-only, with COPY', fresh.includes('value="mza1.0123"') && fresh.includes('readonly') && fresh.includes('id="dj-agent-copy"') && fresh.includes('No agents yet.'));
+    const box = { dataset: {}, html: '', set innerHTML(v) { this.html = v; }, addEventListener() {} };
+    const realGet = document.getElementById;
+    document.getElementById = (id) => (id === 'dj-settings' ? box : null);
+    const settings = Object.create(Settings.prototype);
+    settings.dj = {};
+    settings.renderDjSettings();
+    check('with Agents off the panel has no agents box', !box.html.includes('AGENTS</div>'));
+    settings.dj = { agents: { list: () => [] } };
+    settings._freshAgent = { name: 'A', key: 'mza1.ff' };
+    settings.renderDjSettings();
+    const first = box.html.includes('mza1.ff');
+    settings.renderDjSettings();
+    check('with Agents on the box shows, and a new key only on the first draw', box.html.includes('AGENTS</div>') && first && !box.html.includes('mza1.ff'));
+    document.getElementById = realGet;
 }
 
 console.log('Settings: reachable in the simple view');

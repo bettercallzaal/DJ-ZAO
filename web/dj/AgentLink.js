@@ -25,8 +25,8 @@
 // an agent's key, the Spotify or Twitch tokens, the YouTube key) or anything shaped like a
 // credential is held back, with a refusal line, instead of sent.
 //
-// Nothing in the app makes an agent yet: no outside agent connects until every gate exists
-// and Zaal says yes. The top half is pure and runs under node: see AgentLink.test.mjs.
+// The desk makes an AgentHost only when the DJ turns Agents on in DJ Settings (player.js
+// setAgents, Zaal's yes 12 Dec 2026). DJ ZAO's own agent is agent/dj-zao-agent.mjs. The top half is pure and runs under node: see AgentLink.test.mjs.
 
 import { newToken, validToken, Relay } from './RemoteLink.js';
 import { OUT_TYPES } from './StreamEvents.js';
