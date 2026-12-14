@@ -83,6 +83,7 @@
         import { decodeMix, resolveTracks, fmtTime, mixLength } from './dj/MixPage.js';
         import { parseMixHash, watchLive, watchRoom, roomHeld, isLiveNow } from './dj/LiveMix.js';
         import { nowPlaying, playbackState, mediaActions } from './dj/MediaSession.js';
+        import { countAudio } from './dj/PlayCounter.js';
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         $('copy').onclick = () => { navigator.clipboard?.writeText(location.href); $('copy').textContent = 'COPIED'; setTimeout(() => { $('copy').textContent = 'COPY THIS LINK'; }, 1500); };
@@ -98,6 +99,7 @@
         const player = $('player');
         let tracks = [];
         let cur = -1;
+        countAudio(player, () => tracks[cur]); // SONGCHAINN songs count as streams
         let heardAt = 0;
         let signedAt = 0;   // when the desk signed the set this page shows (LIVE NOW comes from this)
         let holder = null;   // in a lobby: the claim of whoever holds it (LiveMix.js)

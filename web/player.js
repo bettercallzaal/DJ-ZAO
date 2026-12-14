@@ -33,6 +33,7 @@ import { JogWheel } from './dj/JogWheel.js';
 import { DragDrop } from './dj/DragDrop.js';
 import { CrashRecovery } from './dj/CrashRecovery.js';
 import { NowPlaying } from './dj/NowPlaying.js';
+import { PlayCounter } from './dj/PlayCounter.js';
 import { LibrarySheet } from './dj/LibrarySheet.js';
 import { TestList } from './dj/TestList.js';
 import { DeadAir } from './dj/DeadAir.js';
@@ -107,6 +108,7 @@ class DJPlayer {
         this.moves = safeInit('Moves', () => new Moves(this));
         this.remote = safeInit('RemoteHost', () => new RemoteHost(this));
         this.nowPlaying = safeInit('NowPlaying', () => new NowPlaying(this));
+        this.playCounter = safeInit('PlayCounter', () => new PlayCounter(this)); // SONGCHAINN streams
         this.librarySheet = safeInit('LibrarySheet', () => new LibrarySheet(this));
         this.testList = safeInit('TestList', () => new TestList(this));
         this.install = safeInit('Install', () => new Install({ button: document.getElementById('install-btn'), sheet: document.getElementById('install-sheet') }));
