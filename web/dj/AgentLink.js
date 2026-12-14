@@ -185,17 +185,28 @@ export class AgentHost {
     }
 
     async start() {
+        // Each start has its own generation. stop() moves it on, so a start still waiting on a
+        // relay when Agents is switched off ends there: it closes what it opened and opens no more.
+        const gen = this._gen = (this._gen || 0) + 1;
         // The MUTE ALL AGENTS button follows who is connected
         if (!this._muteTimer && typeof setInterval !== 'undefined' && globalThis.document) this._muteTimer = setInterval(() => { this.queue.expire(); if (this.picks.expire().length + this.closeStalePicks().length) this.director?.refresh?.(); this.renderMute(); }, 1000);
         for (const agent of this.agents) {
+            if (gen !== this._gen) return;
             if (this.links.has(agent.id)) continue;
             const relay = new this.RelayClass({ token: agent.token, role: 'host', onMessage: (msg) => this._onMessage(agent, msg) });
             this.links.set(agent.id, { relay, seen: 0, hello: false });
             try { await relay.open(); } catch (e) { /* tries again on the next start */ }
+            if (gen !== this._gen) {
+                try { relay.close(); } catch (e) { /* gone */ }
+                if (this.links.get(agent.id)?.relay === relay) this.links.delete(agent.id);
+                return;
+            }
         }
     }
 
     stop() {
+        this._gen = (this._gen || 0) + 1;
+        if (this._muteTimer) { clearInterval(this._muteTimer); this._muteTimer = null; }
         for (const l of this.links.values()) { try { l.relay.close(); } catch (e) { /* gone */ } }
         this.links.clear();
     }
@@ -304,7 +315,10 @@ export class AgentHost {
         btn.style.display = n || this.muted ? '' : 'none';
         btn.textContent = this.muted ? 'AGENTS MUTED: UNMUTE' : `MUTE ALL AGENTS (${n})`;
         btn.classList?.toggle?.('muted', this.muted);
-        if (!btn.dataset.wired) { btn.dataset.wired = '1'; btn.addEventListener('click', () => { this.setMuted(!this.muted); this.renderMute(doc); }); }
+        // The button outlives a host (Agents off then on makes a new one), so the click goes to
+        // whichever host drew it last, never the one it was first wired to.
+        btn.agentHost = this;
+        if (!btn.dataset.wired) { btn.dataset.wired = '1'; btn.addEventListener('click', () => { const h = btn.agentHost; if (!h) return; h.setMuted(!h.muted); h.renderMute(doc); }); }
         this.renderQueue(doc);
     }
 
@@ -327,17 +341,20 @@ export class AgentHost {
         btn.textContent = `AGENT DRAFTS (${n})`;
         const sig = `${n}|${this.queue.receipts.length}|${this.queue.refusals.reduce((t, r) => t + r.count, 0)}|${this.queue.pending.map((x) => x.pid).join()}`;
         if (panel.dataset.sig !== sig && !panel.contains?.(doc.activeElement)) { panel.dataset.sig = sig; panel.innerHTML = queueHtml(this.queue.pending, this.queue.receipts, Date.now(), this.queue.refusals); }
+        panel.agentHost = this;   // as with MUTE: the panel acts on the host that drew it last
         if (!btn.dataset.wired) {
             btn.dataset.wired = '1';
             btn.addEventListener('click', () => panel.classList.toggle('hidden'));
             panel.addEventListener('click', (e) => {
+                const h = panel.agentHost;
+                if (!h) return;
                 const a = e.target?.dataset?.approve, d = e.target?.dataset?.decline;
-                if (a) { const text = e.target.closest('li')?.querySelector('textarea')?.value; this.decide(a, true, { text }); }
-                else if (d) this.decide(d, false);
-                else if (e.target?.id === 'agents-receipts-save') this._saveReceipts(doc);
+                if (a) { const text = e.target.closest('li')?.querySelector('textarea')?.value; h.decide(a, true, { text }); }
+                else if (d) h.decide(d, false);
+                else if (e.target?.id === 'agents-receipts-save') h._saveReceipts(doc);
                 else return;
                 panel.dataset.sig = '';
-                this.renderQueue(doc);
+                h.renderQueue(doc);
             });
         }
     }

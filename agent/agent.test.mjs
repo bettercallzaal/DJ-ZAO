@@ -10,7 +10,10 @@ const { AgentHost } = await import('../web/dj/AgentLink.js');
 const { PICK_KIND } = await import('../web/dj/AgentPick.js');
 const { DjZaoAgent, askModel, isFreeModel, DEFAULT_MODEL, DEFAULT_MODEL_2 } = await import('./dj-zao-agent.mjs');
 
-const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+// No fixed sleeps: each step waits for the thing it checks, polling, and gives up after 5 s
+// (a slow machine only makes it wait longer, never fail). A check that something did NOT
+// happen reads a counter the awaited call already set, so it needs no wait at all.
+const until = async (cond, ms = 5000) => { const end = Date.now() + ms; while (!cond()) { if (Date.now() > end) return false; await new Promise((r) => setTimeout(r, 5)); } return true; };
 const store = () => ({ data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; }, removeItem(k) { delete this.data[k]; } });
 
 // One in-memory broker: every client subscribed to a topic gets what is published on it.
@@ -52,22 +55,21 @@ console.log('Joining');
 check('a key that is not an agent key is refused', (() => { try { new DjZaoAgent({ key: 'abc' }); return false; } catch (e) { return /mza1/.test(e.message); } })());
 const agent = new DjZaoAgent({ key: made.key, connect: fakeConnect, brokers: ['mem://'], apiKey: '' });
 await agent.start();
-await wait(80);
+await until(() => host.connected(made.agent.id));
 check('the desk sees it connected after hello', host.connected(made.agent.id));
 
 console.log('Picking');
 check('nothing is picked before the song on air is known', host.picks.picks.length === 0 && agent.stats.picks === 0);
 clock += 6000;   // past the desk's one set list per 5 seconds
 host.sendEvent({ v: 1, type: 'track.changed', at: Date.now(), seq: 1, data: { title: 'On air', artist: 'N', bpm: 120, key: 'Am' } });
-await wait(150);
+await until(() => agent.onAir?.key === 'Am' && agent.stats.waiting === 1 && host.shownPicks().length === 1);
 check('the song on air reaches the agent', agent.onAir?.key === 'Am');
 const shown = host.shownPicks();
 check('one pick reaches the DJ ZAO bar', shown.length === 1);
 check('it is the song that mixes, with the rules\' reason', shown[0]?.id === 's2' && shown[0]?.why === 'same key, +1 BPM');
 check('it is labelled with the desk\'s name for the agent', shown[0]?.agent === 'DJ ZAO agent');
 check('the agent heard it is waiting for the DJ', agent.stats.waiting === 1 && agent.stats.picks === 1);
-await agent.onTracks(set);
-await wait(60);
+await agent.onTracks(set);   // stats.picks moves before any send, so this is settled
 check('the same situation does not send the same pick again', agent.stats.picks === 1);
 clock += 31000;
 check('nothing played by itself: the pick waits for a tap', host.picks.picks.length === 1);
@@ -77,7 +79,7 @@ host.setMuted(true);
 check('MUTE ALL AGENTS drops the pick', host.shownPicks().length === 0);
 agent.lastPicked = null; agent.lastList = '';
 await agent.onTracks(set);
-await wait(80);
+await until(() => agent.stats.refused >= 1);
 check('a pick while muted is refused by the desk', agent.stats.refused >= 1 && host.picks.picks.length === 0);
 host.setMuted(false);
 
@@ -93,16 +95,16 @@ check('a thrown fetch gives null, so the rules stand', await askModel({ apiKey: 
 
 console.log('Free models only');
 check('both default models are free', isFreeModel(DEFAULT_MODEL) && isFreeModel(DEFAULT_MODEL_2));
-check('a paid or malformed model id is not free', ['openai/gpt-4o', 'anthropic/claude-opus-4', 'openrouter/auto', 'x/m1:free ', 'x/m1:freeish', 'x/m1:free:extended', ':free', 'm1:free', '', null].every((m) => !isFreeModel(m)));
+check('a paid or malformed model id is not free', ['example-paid/model-a', 'madeup/pro-model', 'example/auto', 'x/m1:free ', 'x/m1:freeish', 'x/m1:free:extended', ':free', 'm1:free', '', null].every((m) => !isFreeModel(m)));
 let paidCalls = 0;
-const paid = await askModel({ apiKey: 'k', models: ['openai/gpt-4o'], top, onAir: null, fetchImpl: async () => { paidCalls++; return { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s1","why":"x"}' } }] }) }; } });
+const paid = await askModel({ apiKey: 'k', models: ['example-paid/model-a'], top, onAir: null, fetchImpl: async () => { paidCalls++; return { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s1","why":"x"}' } }] }) }; } });
 check('a paid model is never called, so the rules stand', paid === null && paidCalls === 0);
 let mixCalls = [];
-const mixed = await askModel({ apiKey: 'k', models: ['openai/gpt-4o', 'x/m2:free'], top, onAir: null, fetchImpl: async (_u, init) => { mixCalls.push(JSON.parse(init.body).model); return { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s2","why":"keeps the key"}' } }] }) }; } });
+const mixed = await askModel({ apiKey: 'k', models: ['example-paid/model-a', 'x/m2:free'], top, onAir: null, fetchImpl: async (_u, init) => { mixCalls.push(JSON.parse(init.body).model); return { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s2","why":"keeps the key"}' } }] }) }; } });
 check('a paid first model is skipped and the free second is used', mixed?.model === 'x/m2:free' && mixCalls.join() === 'x/m2:free');
 let refusedAtStart = '';
-try { new DjZaoAgent({ key: made.key, models: ['openai/gpt-4o', DEFAULT_MODEL_2] }); } catch (e) { refusedAtStart = e.message; }
-check('a paid model in the env is refused at start', /only free OpenRouter models/.test(refusedAtStart) && /openai\/gpt-4o/.test(refusedAtStart));
+try { new DjZaoAgent({ key: made.key, models: ['example-paid/model-a', DEFAULT_MODEL_2] }); } catch (e) { refusedAtStart = e.message; }
+check('a paid model in the env is refused at start', /only free OpenRouter models/.test(refusedAtStart) && /example-paid\/model-a/.test(refusedAtStart));
 
 agent.stop();
 host.stop();

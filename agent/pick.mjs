@@ -94,7 +94,8 @@ export function modelPrompt(top, onAir) {
 // emphasis, headings, tables). The desk escapes it again; this is the agent's own guard.
 const LINK = /[a-z][a-z0-9+.-]*:\/\/|\b(?:https?|mailto|ftp|data|javascript):|www\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i;
 const MARKUP = /[<>\[\]{}`*_#|\\]|&#?[a-z0-9]+;/i;
-export const unsafeWhy = (why) => LINK.test(why) || MARKUP.test(why);
+// Checked after NFKC, so fullwidth or other look-alike forms (＜b＞, ［x］, ｗｗｗ．) count as the real thing.
+export const unsafeWhy = (why) => { const n = String(why ?? '').normalize('NFKC'); return LINK.test(n) || MARKUP.test(n); };
 
 // The model's answer, checked: the id must be one of the candidates, the reason plain text with
 // no link. Null when anything is off, and the rules' pick stands.
@@ -105,7 +106,7 @@ export function readModelAnswer(text, top) {
     try { j = JSON.parse(m[0]); } catch (e) { return null; }
     const id = typeof j?.id === 'string' ? j.id.trim() : '';
     if (!top.some((t) => t.id === id)) return null;
-    const why = typeof j.why === 'string' ? j.why.replace(/\s+/g, ' ').trim() : '';
+    const why = typeof j.why === 'string' ? j.why.normalize('NFKC').replace(/\s+/g, ' ').trim() : '';
     if (!why || unsafeWhy(why)) return null;
     return { id, why: why.slice(0, WHY_MAX) };
 }

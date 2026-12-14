@@ -1711,8 +1711,9 @@ class DJPlayer {
             this.agents.picks.dropAll('agents off');
             this.agents.stop();
             this.agents = null;
-            for (const id of ['agents-mute', 'agents-queue']) { const b = document.getElementById(id); if (b) b.style.display = 'none'; }
-            document.getElementById('agents-panel')?.classList.add('hidden');
+            for (const id of ['agents-mute', 'agents-queue']) { const b = document.getElementById(id); if (b) { b.style.display = 'none'; b.agentHost = null; } }
+            const panel = document.getElementById('agents-panel');
+            if (panel) { panel.classList.add('hidden'); panel.agentHost = null; }
             this.djMixz?._renderBar?.();
         }
         return !!this.agents;
