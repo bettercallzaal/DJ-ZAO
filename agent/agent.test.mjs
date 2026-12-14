@@ -8,7 +8,7 @@ globalThis.document = { getElementById: () => null };
 const { linkKeys, seal, unseal, fresh } = await import('../web/dj/RemoteLink.js');
 const { AgentHost } = await import('../web/dj/AgentLink.js');
 const { PICK_KIND } = await import('../web/dj/AgentPick.js');
-const { DjZaoAgent, askModel } = await import('./dj-zao-agent.mjs');
+const { DjZaoAgent, askModel, isFreeModel, DEFAULT_MODEL, DEFAULT_MODEL_2 } = await import('./dj-zao-agent.mjs');
 
 const wait = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const store = () => ({ data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { this.data[k] = v; }, removeItem(k) { delete this.data[k]; } });
@@ -83,13 +83,26 @@ host.setMuted(false);
 
 console.log('The model');
 const top = set;
-const ok = await askModel({ apiKey: 'k', models: ['m1'], top, onAir: null, fetchImpl: async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s1","why":"lifts the room"}' } }] }) }) });
-check('a usable answer is taken, with the model named', ok?.id === 's1' && ok.why === 'lifts the room' && ok.model === 'm1');
+const ok = await askModel({ apiKey: 'k', models: ['x/m1:free'], top, onAir: null, fetchImpl: async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s1","why":"lifts the room"}' } }] }) }) });
+check('a usable answer is taken, with the model named', ok?.id === 's1' && ok.why === 'lifts the room' && ok.model === 'x/m1:free');
 let calls = 0;
-const second = await askModel({ apiKey: 'k', models: ['m1', 'm2'], top, onAir: null, fetchImpl: async () => { calls++; return calls === 1 ? { ok: false, status: 429 } : { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s2","why":"keeps the key"}' } }] }) }; } });
-check('a rate-limited model falls through to the second', second?.model === 'm2' && calls === 2);
-check('no key means no call at all', await askModel({ apiKey: '', models: ['m1'], top, onAir: null, fetchImpl: async () => { throw new Error('called'); } }) === null);
-check('a thrown fetch gives null, so the rules stand', await askModel({ apiKey: 'k', models: ['m1'], top, onAir: null, fetchImpl: async () => { throw new Error('down'); } }) === null);
+const second = await askModel({ apiKey: 'k', models: ['x/m1:free', 'x/m2:free'], top, onAir: null, fetchImpl: async () => { calls++; return calls === 1 ? { ok: false, status: 429 } : { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s2","why":"keeps the key"}' } }] }) }; } });
+check('a rate-limited model falls through to the second', second?.model === 'x/m2:free' && calls === 2);
+check('no key means no call at all', await askModel({ apiKey: '', models: ['x/m1:free'], top, onAir: null, fetchImpl: async () => { throw new Error('called'); } }) === null);
+check('a thrown fetch gives null, so the rules stand', await askModel({ apiKey: 'k', models: ['x/m1:free'], top, onAir: null, fetchImpl: async () => { throw new Error('down'); } }) === null);
+
+console.log('Free models only');
+check('both default models are free', isFreeModel(DEFAULT_MODEL) && isFreeModel(DEFAULT_MODEL_2));
+check('a paid or malformed model id is not free', ['openai/gpt-4o', 'anthropic/claude-opus-4', 'openrouter/auto', 'x/m1:free ', 'x/m1:freeish', 'x/m1:free:extended', ':free', 'm1:free', '', null].every((m) => !isFreeModel(m)));
+let paidCalls = 0;
+const paid = await askModel({ apiKey: 'k', models: ['openai/gpt-4o'], top, onAir: null, fetchImpl: async () => { paidCalls++; return { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s1","why":"x"}' } }] }) }; } });
+check('a paid model is never called, so the rules stand', paid === null && paidCalls === 0);
+let mixCalls = [];
+const mixed = await askModel({ apiKey: 'k', models: ['openai/gpt-4o', 'x/m2:free'], top, onAir: null, fetchImpl: async (_u, init) => { mixCalls.push(JSON.parse(init.body).model); return { ok: true, json: async () => ({ choices: [{ message: { content: '{"id":"s2","why":"keeps the key"}' } }] }) }; } });
+check('a paid first model is skipped and the free second is used', mixed?.model === 'x/m2:free' && mixCalls.join() === 'x/m2:free');
+let refusedAtStart = '';
+try { new DjZaoAgent({ key: made.key, models: ['openai/gpt-4o', DEFAULT_MODEL_2] }); } catch (e) { refusedAtStart = e.message; }
+check('a paid model in the env is refused at start', /only free OpenRouter models/.test(refusedAtStart) && /openai\/gpt-4o/.test(refusedAtStart));
 
 agent.stop();
 host.stop();

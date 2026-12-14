@@ -12,6 +12,8 @@
 //   OPENROUTER_API_KEY   optional. Without it, the agent picks by key and tempo only.
 //   DJZAO_AGENT_MODEL    optional, a free OpenRouter model (default below), and
 //   DJZAO_AGENT_MODEL_2  a second one, tried when the first does not answer.
+//                        Only free models (ids ending in :free) are allowed: Zaal's yes was for
+//                        a free model. Any other id is refused at start and never called.
 //
 // Run:  cd agent && npm install && DJZAO_AGENT_KEY=mza1.... node dj-zao-agent.mjs
 
@@ -26,6 +28,9 @@ export const DEFAULT_MODEL_2 = 'nvidia/nemotron-3.5-lightning:free';
 const ASK_EVERY_MS = PICK_RATE_MS + 5000;   // the desk allows one pick every 30 s
 const MODEL_TIMEOUT_MS = 12000;
 
+// A free OpenRouter model id: provider/name ending in :free. Anything else could be billed.
+export const isFreeModel = (id) => typeof id === 'string' && /^[a-z0-9][\w.-]*\/[\w.-]+(?::[\w.-]+)*:free$/i.test(id) && !/\s/.test(id);
+
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, '0')).join('');
 
@@ -33,6 +38,7 @@ const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => x.t
 export async function askModel({ apiKey, models, top, onAir, fetchImpl = fetch }) {
     if (!apiKey || !top.length) return null;
     for (const model of models.filter(Boolean)) {
+        if (!isFreeModel(model)) { log(`model ${model}: not a free model (:free), not called`); continue; }
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), MODEL_TIMEOUT_MS);
         try {
@@ -60,6 +66,8 @@ export class DjZaoAgent {
     constructor({ key, apiKey = '', models = [DEFAULT_MODEL, DEFAULT_MODEL_2], connect = null, brokers = BROKERS, fetchImpl = fetch } = {}) {
         const token = tokenFromKey(key);
         if (!token) throw new Error('DJZAO_AGENT_KEY is not an agent key (it starts with mza1.)');
+        const paid = models.filter((m) => m && !isFreeModel(m));
+        if (paid.length) throw new Error(`only free OpenRouter models are allowed (ids ending in :free), refused: ${paid.join(', ')}`);
         Object.assign(this, { token, apiKey, models, connect, brokers, fetchImpl });
         this.clients = [];
         this.seen = new Map();

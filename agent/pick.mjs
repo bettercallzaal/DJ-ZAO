@@ -89,6 +89,13 @@ export function modelPrompt(top, onAir) {
     ].join('\n');
 }
 
+// A reason the bar must never show: any link (a scheme, www., or a bare domain such as
+// shop.org or x.io/path) or any markup (HTML tags or entities, Markdown brackets, code,
+// emphasis, headings, tables). The desk escapes it again; this is the agent's own guard.
+const LINK = /[a-z][a-z0-9+.-]*:\/\/|\b(?:https?|mailto|ftp|data|javascript):|www\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i;
+const MARKUP = /[<>\[\]{}`*_#|\\]|&#?[a-z0-9]+;/i;
+export const unsafeWhy = (why) => LINK.test(why) || MARKUP.test(why);
+
 // The model's answer, checked: the id must be one of the candidates, the reason plain text with
 // no link. Null when anything is off, and the rules' pick stands.
 export function readModelAnswer(text, top) {
@@ -99,6 +106,6 @@ export function readModelAnswer(text, top) {
     const id = typeof j?.id === 'string' ? j.id.trim() : '';
     if (!top.some((t) => t.id === id)) return null;
     const why = typeof j.why === 'string' ? j.why.replace(/\s+/g, ' ').trim() : '';
-    if (!why || /https?:|www\.|\.com\b/i.test(why)) return null;
+    if (!why || unsafeWhy(why)) return null;
     return { id, why: why.slice(0, WHY_MAX) };
 }
