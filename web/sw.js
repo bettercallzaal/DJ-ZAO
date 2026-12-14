@@ -15,6 +15,7 @@ const APP_SHELL = [
     '/dj/MixPage.js',
     '/dj/LiveMix.js',
     '/dj/NowPlaying.js',
+    '/dj/PlayCounter.js',
     '/dj/LibrarySheet.js',
     '/dj/PlayAlong.js',
     '/dj/TestList.js',
