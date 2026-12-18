@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURDOUR DJ - Live</title>
+    <title>DJ ZAO - Live</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
 /* Phones: no text under 12px (DJ ZAO mobile, iman-desk #252). Desktop sizes are unchanged. */
@@ -336,11 +336,17 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.3; }
         }
+
+        /* Phones: 44px tap targets, and 16px in the boxes so iPhone doesn't zoom on tap (DJ ZAO phone pass, desk #252). */
+        @media (max-width: 640px) {
+            .request-input, .request-btn, .chat-input, .chat-send { min-height: 44px; }
+            .request-input, .chat-input { font-size: 16px; }
+        }
     </style>
 </head>
 <body>
     <header class="header">
-        <div class="logo">AURDOUR <span>DJ</span></div>
+        <div class="logo">DJ <span>ZAO</span></div>
         <div class="live-indicator" id="live-indicator">
             <div class="live-dot"></div>
             <span class="live-text">LIVE</span>
