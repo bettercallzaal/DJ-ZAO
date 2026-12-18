@@ -266,6 +266,28 @@ Transition ends → AutoTransition.onComplete fires
                → cycle repeats (next transition will be B→A)
 ```
 
+## DJ ZAO agent: next-song picks
+
+DJ ZAO has its own agent. It suggests the next song in a running DJ ZAO set, with a short reason, and the pick plays only if you tap it. It never plays, cues, loads or posts anything by itself. Plan: research doc 2779.
+
+**Turn it on**
+1. On the desk, open **SETTINGS** and switch on **Agents** (off by default).
+2. Under AGENTS, name it (for example "DJ ZAO agent"), tap **ADD AGENT** and copy the key. It is shown once.
+3. Tick **Song picks** for that agent.
+4. On the same machine, run the agent with that key:
+   ```bash
+   cd agent
+   npm install
+   DJZAO_AGENT_KEY=mza1.... node dj-zao-agent.mjs
+   ```
+5. Start a DJ ZAO set and go ON AIR. Picks show in the DJ ZAO bar as "AI PICK FROM DJ ZAO AGENT". Tap one to play it next, or X to dismiss it.
+
+**How it picks:** a key that mixes (same key, one step round the Camelot wheel, or the relative key), then the closest tempo. It waits until the desk says what is on air, sends at most one pick every 30 seconds, and never resends the same pick.
+
+**Optional free model:** set `OPENROUTER_API_KEY` (your own, kept in your shell, never in this repo) and the agent lets a free OpenRouter model choose among the top 3 and write the reason. Defaults: `google/gemma-4-31b-it:free`, then `nvidia/nemotron-3.5-lightning:free`; change them with `DJZAO_AGENT_MODEL` and `DJZAO_AGENT_MODEL_2`, free models only: an id that does not end in `:free` is refused at start. If the model is slow, rate limited or gives a bad answer, the key-and-tempo pick is used, so a set never waits on it.
+
+**Stop it:** **MUTE ALL AGENTS** on the desk (drops its picks at once), REMOVE in Settings (its key stops working for good), or switch Agents off.
+
 ## License
 
 MIT - Build whatever you want with this.

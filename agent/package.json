@@ -1,0 +1,16 @@
+{
+  "name": "dj-zao-agent",
+  "private": true,
+  "type": "module",
+  "description": "DJ ZAO's own agent: suggests the next song in a running set. The DJ taps to play it.",
+  "scripts": {
+    "start": "node dj-zao-agent.mjs",
+    "test": "node pick.test.mjs && node agent.test.mjs"
+  },
+  "dependencies": {
+    "mqtt": "5.10.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
