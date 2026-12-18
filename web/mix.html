@@ -51,7 +51,9 @@
         .bar .prog i { display: block; height: 100%; width: 0; background: var(--play); }
         .hidden { display: none !important; }
         footer { margin-top: 36px; color: var(--muted); font-size: .8rem; line-height: 1.6; }
-    </style>
+            /* Phones: the footer link gets a 44px tap target (desk #252). */
+        @media (max-width: 640px) { footer a { display: inline-block; min-height: 44px; min-width: 44px; line-height: 44px; } }
+</style>
 </head>
 <body>
     <header>
