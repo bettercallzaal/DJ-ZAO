@@ -20,7 +20,8 @@
     <meta name="msapplication-TileColor" content="#06060c">
     <meta name="msapplication-navbutton-color" content="#00d4ff">
     <meta name="format-detection" content="telephone=no">
-    <meta name="screen-orientation" content="landscape">
+    <!-- Listener home opens in whatever way the phone is held. Travel Mode still locks landscape for the decks. -->
+    <meta name="screen-orientation" content="any">
 
     <!-- PWA Icon fallbacks for iOS -->
     <link rel="apple-touch-icon" href="icons/mixz-apple-180.png">
@@ -38,39 +39,124 @@
          simple UI, ZAO branded, for sharing music in ZAO, start of ZAO Music in corner").
          What a listener sees first: one button that plays the featured mix and the artists'
          Hearths on Sparkz. The expert decks are one tap away (DJ mode) and that choice is
-         remembered. ?dj opens the decks straight away; ?listen brings this back. -->
+         remembered. ?dj opens the decks straight away; ?listen brings this back.
+         Phone: the play button sits in the thumb zone, every control is at least 48px,
+         the notch and home indicator stay clear, and a short screen scrolls instead of clipping. -->
     <style>
-        #listen-home { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center;
-            background: radial-gradient(circle at 50% 30%, #1d1608 0%, #0a0a0a 70%); color: #f5f1e8; padding: 24px; overflow-y: auto; }
+        #listen-home {
+            position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column;
+            overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            background:
+                radial-gradient(90% 42% at 50% 0%, rgba(245, 197, 66, 0.16), transparent 70%),
+                #0a0a0a;
+            color: #f5f1e8;
+            padding:
+                max(12px, env(safe-area-inset-top))
+                max(20px, env(safe-area-inset-right))
+                max(12px, env(safe-area-inset-bottom))
+                max(20px, env(safe-area-inset-left));
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+        }
         #listen-home[hidden] { display: none; }
-        #listen-home .lh-corner { position: absolute; top: 18px; left: 20px; font-size: 12px; font-weight: 700;
-            letter-spacing: 2px; text-transform: uppercase; color: #f5c542; text-decoration: none; }
-        #listen-home .lh-card { width: 100%; max-width: 420px; text-align: center; }
-        #listen-home .lh-logo { font-family: 'Bricolage Grotesque', sans-serif; font-size: 56px; font-weight: 800; letter-spacing: -1px; }
+        html:has(#listen-home:not([hidden])),
+        body:has(#listen-home:not([hidden])) { overflow: hidden; height: 100%; }
+        #listen-home .lh-shell {
+            width: min(100%, 26rem); margin-inline: auto; flex: 1 0 auto; min-height: 100%;
+            display: flex; flex-direction: column;
+        }
+        #listen-home .lh-corner {
+            align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px;
+            font-size: 0.875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #f5c542;
+        }
+        #listen-home .lh-card {
+            width: 100%; max-width: 26rem; margin-inline: auto; text-align: center;
+            display: flex; flex-direction: column; flex: 1 0 auto; min-height: 0;
+        }
+        #listen-home .lh-logo {
+            font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 0.95;
+            font-size: clamp(3rem, 16vw, 4.25rem); margin-top: 4vh; overflow-wrap: anywhere;
+        }
         #listen-home .lh-logo span { color: #f5c542; }
-        #listen-home .lh-tag { margin: 6px 0 28px; font-size: 17px; opacity: .8; }
-        #listen-home .lh-play { display: block; padding: 22px; border-radius: 999px; background: #f5c542; color: #0a0a0a;
-            font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 800; text-decoration: none; }
+        #listen-home .lh-tag { margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.4; color: rgba(245, 241, 232, 0.9); }
+        #listen-home .lh-actions { margin-top: auto; display: flex; flex-direction: column; padding-top: 28px; }
+        #listen-home .lh-play {
+            display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%;
+            min-height: 64px; padding: 16px 24px; border-radius: 999px; background: #f5c542; color: #0a0a0a;
+            font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.25rem; font-weight: 800; letter-spacing: 0.04em;
+            text-decoration: none; box-shadow: 0 12px 32px rgba(245, 197, 66, 0.22);
+            transition: transform 120ms ease, filter 120ms ease;
+        }
+        #listen-home .lh-play::before {
+            content: ""; width: 0; height: 0; border-style: solid; border-width: 8px 0 8px 13px;
+            border-color: transparent transparent transparent #0a0a0a;
+        }
         #listen-home .lh-play[hidden] { display: none; }
-        #listen-home .lh-play:active { transform: scale(.98); }
-        #listen-home .lh-sub { margin: 10px 0 26px; font-size: 13px; opacity: .65; }
-        #listen-home .lh-links { display: flex; flex-direction: column; gap: 10px; }
-        #listen-home .lh-links a, #listen-home .lh-dj { display: block; padding: 13px; border-radius: 12px; border: 1px solid #3a3320;
-            color: #f5f1e8; text-decoration: none; font-size: 15px; background: transparent; cursor: pointer; font-family: inherit; }
-        #listen-home .lh-dj { margin-top: 22px; width: 100%; opacity: .75; font-size: 13px; }
+        #listen-home .lh-play:active { transform: scale(0.98); }
+        #listen-home .lh-play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        #listen-home .lh-sub { margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.45; color: rgba(245, 241, 232, 0.82); }
+        #listen-home .lh-links { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+        #listen-home .lh-links a, #listen-home .lh-dj {
+            display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
+            padding: 12px 16px; border-radius: 14px; text-decoration: none; text-align: center;
+            font-family: inherit; font-size: 1rem; line-height: 1.3; cursor: pointer;
+            -webkit-appearance: none; appearance: none;
+            transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+        }
+        #listen-home .lh-links a {
+            border: 1px solid rgba(245, 197, 66, 0.32); color: #f5f1e8; background: rgba(255, 255, 255, 0.03);
+        }
+        #listen-home .lh-links a:active { background: rgba(245, 197, 66, 0.14); }
+        #listen-home .lh-links a:focus-visible, #listen-home .lh-dj:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
+        #listen-home .lh-dj {
+            margin-top: 8px; border: 1px solid transparent; color: rgba(245, 241, 232, 0.78); background: transparent;
+        }
+        #listen-home .lh-dj:active { color: #f5f1e8; background: rgba(255, 255, 255, 0.06); }
+        @media (hover: hover) and (pointer: fine) {
+            #listen-home .lh-play:hover { filter: brightness(1.06); }
+            #listen-home .lh-links a:hover { border-color: rgba(245, 197, 66, 0.6); background: rgba(245, 197, 66, 0.08); }
+            #listen-home .lh-dj:hover { color: #f5f1e8; }
+        }
+        @media (min-width: 840px) {
+            #listen-home .lh-corner {
+                position: absolute; top: 4px; left: 4px;
+            }
+            #listen-home .lh-shell { flex: 0 1 auto; min-height: 0; margin-block: auto; width: min(100%, 30rem); }
+            #listen-home .lh-card { flex: 0 0 auto; }
+            #listen-home .lh-logo { margin-top: 0; font-size: 4.75rem; }
+            #listen-home .lh-actions { margin-top: 36px; padding-top: 0; }
+        }
+        @media (max-height: 520px) {
+            #listen-home .lh-corner { position: static; min-height: 36px; }
+            #listen-home .lh-shell { flex: 0 0 auto; min-height: 0; margin-block: 0; }
+            #listen-home .lh-logo { margin-top: 0; font-size: 2.15rem; }
+            #listen-home .lh-tag { margin-top: 6px; }
+            #listen-home .lh-actions { margin-top: 12px; padding-top: 0; }
+            #listen-home .lh-play { min-height: 48px; padding-top: 10px; padding-bottom: 10px; }
+            #listen-home .lh-sub { margin-top: 8px; }
+            #listen-home .lh-links { margin-top: 10px; gap: 6px; }
+            #listen-home .lh-links a, #listen-home .lh-dj { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #listen-home .lh-play, #listen-home .lh-links a, #listen-home .lh-dj { transition: none; }
+            #listen-home .lh-play:active { transform: none; }
+        }
     </style>
     <div id="listen-home" hidden>
-        <span class="lh-corner">ZAO Music</span>
-        <div class="lh-card">
-            <div class="lh-logo">DJ <span>ZAO</span></div>
-            <p class="lh-tag">The DJ that only plays ZAO artists.</p>
-            <a class="lh-play" href="/launch" hidden>PLAY THE MIX</a>
-            <p class="lh-sub">The WaveWarZ Africa launch mix opens here as each artist gives their OK.</p>
-            <div class="lh-links">
-                <a href="https://trysparkz.com/c/wavewarz-africa" target="_blank" rel="noopener">Back the artists on Sparkz</a>
-                <a href="/lobbies">Listen live in a lobby</a>
+        <div class="lh-shell">
+            <span class="lh-corner">ZAO Music</span>
+            <div class="lh-card">
+                <div class="lh-logo">DJ <span>ZAO</span></div>
+                <p class="lh-tag">The DJ that only plays ZAO artists.</p>
+                <div class="lh-actions">
+                    <a class="lh-play" href="/launch" hidden>PLAY THE MIX</a>
+                    <p class="lh-sub">The WaveWarZ Africa launch mix opens here as each artist gives their OK.</p>
+                    <div class="lh-links">
+                        <a href="https://trysparkz.com/c/wavewarz-africa" target="_blank" rel="noopener">Back the artists on Sparkz</a>
+                        <a href="/lobbies">Listen live in a lobby</a>
+                    </div>
+                    <button type="button" class="lh-dj" id="lh-dj">DJ mode: mix it yourself on two decks</button>
+                </div>
             </div>
-            <button type="button" class="lh-dj" id="lh-dj">DJ mode: mix it yourself on two decks</button>
         </div>
     </div>
     <script>
@@ -80,12 +166,15 @@
             if (q.has('listen')) localStorage.removeItem(KEY);
             if (q.has('dj')) localStorage.setItem(KEY, 'dj');
             var home = document.getElementById('listen-home');
+            var theme = document.querySelector('meta[name="theme-color"]');
             window.__listenHome = localStorage.getItem(KEY) !== 'dj';
             home.hidden = !window.__listenHome;
+            if (theme && window.__listenHome) theme.setAttribute('content', '#0a0a0a');
             document.getElementById('lh-dj').addEventListener('click', function () {
                 localStorage.setItem(KEY, 'dj');
                 window.__listenHome = false;
                 home.hidden = true;
+                if (theme) theme.setAttribute('content', '#00d4ff');
                 if (window.__showTutorialIfNew) window.__showTutorialIfNew();
             });
         })();
