@@ -102,5 +102,57 @@ console.log('AgentLink: events reach agents only on air');
     check('on air: the event goes to agents too', got.length === 1 && got[0].type === 'chat.message');
 }
 
+console.log('AgentLink: Agents off during startup opens nothing more');
+{
+    // A relay whose open() waits until the test lets it go, like a slow broker
+    const opened = [];
+    let instant = false;   // after stop(), any relay still opened answers at once, so a bug shows as a failed check, not a hang
+    class SlowRelay {
+        constructor(o) { Object.assign(this, o); this.closed = false; this.sent = []; opened.push(this); }
+        open() { return instant ? Promise.resolve() : new Promise((res) => { this.release = res; }); }
+        send(m) { this.sent.push(m); }
+        close() { this.closed = true; }
+    }
+    const host = new AgentHost({ secrets: () => [], RelayClass: SlowRelay, storage: store() });
+    host.add('One'); host.add('Two');
+    const starting = host.start();
+    check('startup is waiting on the first relay', opened.length === 1 && host.links.size === 1);
+    host.stop();
+    instant = true;
+    opened[0].release();
+    await starting;
+    instant = false;
+    check('the in-flight relay is closed, no link is left, the second agent is never opened', opened[0].closed && host.links.size === 0 && opened.length === 1);
+    check('the once-a-second refresh stops with the host', !host._muteTimer);
+    const again = host.start();
+    check('a fresh start after that works', opened.length === 2 && host.links.size === 1);
+    opened[1].release(); await Promise.resolve(); await Promise.resolve();
+    check('and goes on to the next agent', opened.length === 3);
+    opened[2].release(); await again;
+    host.stop();
+}
+
+console.log('AgentLink: MUTE and the drafts panel follow the current host after off and on');
+{
+    const el = (id) => ({ id, style: {}, dataset: {}, textContent: '', innerHTML: '', handlers: [], classList: { toggle() {}, add() {} }, addEventListener(t, f) { this.handlers.push(f); }, contains: () => false, click(e = {}) { for (const f of this.handlers) f({ target: {}, ...e }); } });
+    const els = { 'agents-mute': el('agents-mute'), 'agents-queue': el('agents-queue'), 'agents-panel': el('agents-panel') };
+    const doc = { getElementById: (id) => els[id] || null, activeElement: null };
+    const first = new AgentHost({ secrets: () => [], RelayClass: FakeRelay, storage: store() });
+    first.renderMute(doc);
+    first.stop();
+    const second = new AgentHost({ secrets: () => [], RelayClass: FakeRelay, storage: store() });
+    second.renderMute(doc);
+    els['agents-mute'].click();
+    check('MUTE mutes the new host, not the old one', second.muted === true && first.muted === false);
+    check('the button is wired once, not once per host', els['agents-mute'].handlers.length === 1);
+    els['agents-mute'].click();
+    check('and unmutes it again', second.muted === false);
+    let decided = null;
+    second.decide = (pid, ok) => { decided = { host: 'second', pid, ok }; return null; };
+    first.decide = (pid, ok) => { decided = { host: 'first', pid, ok }; return null; };
+    els['agents-panel'].click({ target: { dataset: { decline: 'p1' } } });
+    check('a draft decision goes to the new host too', decided?.host === 'second' && decided.pid === 'p1');
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

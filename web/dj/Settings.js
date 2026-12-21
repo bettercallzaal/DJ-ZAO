@@ -2,6 +2,9 @@
 
 import { esc } from './Html.js';
 
+// The Agents switch (AgentLink.js): off until the DJ turns it on here.
+export const AGENTS_ON_KEY = 'mixz-agents-on';
+
 // The DJ's on/off switches, in one place (Zaal, 18 Oct 2026: "a simple settings page").
 // Each one already exists somewhere in the app and keeps its own saved value; this list only
 // says what it is, what it does and its safe default, and flips it through its own module.
@@ -34,6 +37,12 @@ export const DJ_SETTINGS = [
             if (!doc) return;
             if (doc.body.classList.contains('pro-mode') !== !!on) doc.getElementById('pro-mode-toggle')?.click();
         },
+    },
+    {
+        id: 'agents', key: AGENTS_ON_KEY, label: 'Agents', safe: false,
+        hint: 'On: agents you add below, like DJ ZAO\'s own, can suggest the next song in a DJ ZAO set. A pick plays only when you tap it, and MUTE ALL AGENTS stops them. Off: no agent can connect.',
+        read: (get) => get(AGENTS_ON_KEY) === 'on',
+        apply: (dj, on) => dj.setAgents?.(on),
     },
 ];
 
@@ -87,6 +96,23 @@ export function djSettingsHtml(get = storageGet) {
         + `<textarea id="dj-chat-block" rows="3" spellcheck="false" aria-label="Words never shown from chat">${esc(get(CHAT_BLOCK_KEY) || '')}</textarea></span></label>`;
 }
 
+// The agents box, under the switches while Agents is on: each agent, whether it is connected,
+// its song picks switch (off until granted) and REMOVE; a name and ADD AGENT. `fresh`: the key
+// of an agent just added, shown once, never again. Names come from the desk (agentName).
+export function agentsHtml(list = [], fresh = null) {
+    const rows = list.map((a) => `<div class="dj-agent" data-agent="${esc(a.id)}">`
+        + `<span class="dj-setting-text"><b>${esc(a.name)}</b><small>${a.connected ? 'Connected' : 'Not connected'}</small></span>`
+        + `<label class="dj-agent-grant"><input type="checkbox" data-agent-grant="${esc(a.id)}"${a.perms?.next ? ' checked' : ''} aria-label="Song picks from ${esc(a.name)}"> Song picks</label>`
+        + `<button type="button" data-agent-remove="${esc(a.id)}" aria-label="Remove ${esc(a.name)}">REMOVE</button></div>`).join('');
+    const key = fresh
+        ? `<div class="dj-agent-key"><small>Key for <b>${esc(fresh.name)}</b>, shown once. Put it in the agent as DJZAO_AGENT_KEY. Anyone with it can suggest songs, never play them.</small>`
+            + `<span class="dj-lobby-row"><input type="text" id="dj-agent-key" readonly value="${esc(fresh.key)}" aria-label="New agent key"><button type="button" id="dj-agent-copy">COPY</button></span></div>`
+        : '';
+    return `<div class="settings-label">AGENTS</div><div class="dj-agents">${rows || '<small class="dj-setting-default">No agents yet.</small>'}`
+        + `<span class="dj-lobby-row"><input type="text" id="dj-agent-name" maxlength="24" placeholder="DJ ZAO agent" aria-label="New agent name"><button type="button" id="dj-agent-add">ADD AGENT</button></span>`
+        + `${key}<small id="dj-agent-status" class="dj-setting-default"></small></div>`;
+}
+
 export class Settings {
     constructor(djPlayer) {
         this.dj = djPlayer;
@@ -110,7 +136,9 @@ export class Settings {
     renderDjSettings() {
         const box = document.getElementById('dj-settings');
         if (!box) return;
-        box.innerHTML = djSettingsHtml() + lobbyHtml(this.dj.setlist?.lobbyHeld?.() || null, globalThis.location?.origin || '');
+        box.innerHTML = djSettingsHtml() + lobbyHtml(this.dj.setlist?.lobbyHeld?.() || null, globalThis.location?.origin || '')
+            + (this.dj.agents ? agentsHtml(this.dj.agents.list(), this._freshAgent || null) : '');
+        this._freshAgent = null;   // a new key is shown once
         if (!box.dataset.wired) {
             box.dataset.wired = '1';
             box.addEventListener('click', async (e) => {
@@ -130,6 +158,20 @@ export class Settings {
                     const ok = this.dj.setlist?.newMixLink?.();
                     this.renderDjSettings();
                     if (status()) status().textContent = ok === false ? 'Let go of the lobby first.' : 'A new mix link starts with the next SHARE THE MIX.';
+                } else if (id === 'dj-agent-add') {
+                    const made = this.dj.agents?.add?.(document.getElementById('dj-agent-name')?.value || 'DJ ZAO agent');
+                    if (made) { this._freshAgent = { name: made.agent.name, key: made.key }; this.dj.agents.start(); }
+                    this.renderDjSettings();
+                    const st = document.getElementById('dj-agent-status');
+                    if (!made && st) st.textContent = 'The desk already has the most agents it takes. Remove one first.';
+                } else if (id === 'dj-agent-copy') {
+                    const k = document.getElementById('dj-agent-key')?.value;
+                    if (k) navigator.clipboard?.writeText(k);
+                    const st = document.getElementById('dj-agent-status');
+                    if (st) st.textContent = 'Key copied.';
+                } else if (e.target?.dataset?.agentRemove) {
+                    this.dj.agents?.remove?.(e.target.dataset.agentRemove);
+                    this.renderDjSettings();
                 } else if (id === 'dj-lobby-copy') {
                     const held = this.dj.setlist?.lobbyHeld?.();
                     if (held) navigator.clipboard?.writeText(`${window.location.origin}/w/${held.room}`);
@@ -139,6 +181,11 @@ export class Settings {
             box.addEventListener('change', (e) => {
                 if (e.target?.id === 'dj-chat-block') {
                     try { localStorage.setItem(CHAT_BLOCK_KEY, cleanBlockList(e.target.value)); } catch (err) { /* no storage */ }
+                    this.renderDjSettings();
+                    return;
+                }
+                if (e.target?.dataset?.agentGrant) {
+                    this.dj.agents?.grant?.(e.target.dataset.agentGrant, 'next', !!e.target.checked);
                     this.renderDjSettings();
                     return;
                 }

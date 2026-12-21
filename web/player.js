@@ -40,7 +40,7 @@ import { DeadAir } from './dj/DeadAir.js';
 import { WaveformCache } from './dj/WaveformCache.js';
 import { Playlists } from './dj/Playlists.js';
 import { PerfMonitor } from './dj/PerfMonitor.js';
-import { Settings } from './dj/Settings.js';
+import { Settings, AGENTS_ON_KEY } from './dj/Settings.js';
 import { FlowMode } from './dj/FlowMode.js';
 import { Audius } from './dj/Audius.js';
 import { SoundCloud } from './dj/SoundCloud.js';
@@ -68,6 +68,8 @@ import { BeatGridOverlay } from './dj/BeatGridOverlay.js';
 import { Archive } from './dj/Archive.js';
 import { ArtistTab } from './dj/ArtistTab.js';
 import { StreamView, CHAT_KEY } from './dj/StreamView.js';
+import { AgentHost, deskDirector } from './dj/AgentLink.js';
+import { deskSecrets } from './dj/AgentSecrets.js';
 
 class DJPlayer {
     constructor() {
@@ -189,6 +191,9 @@ class DJPlayer {
         // Stream events: the on-air song, each handover and stream health (docs/STREAM-EVENTS.md)
         this.streamEvents = safeInit('StreamEvents', () => new StreamEvents(this));
         if (this.flowMode && this.streamEvents) this.flowMode.onHandover = (phase, data) => this.streamEvents.handover(phase, data);
+        // Agents (AgentLink.js, docs/STREAM-EVENTS.md Phase 5): only when the DJ turned Agents on
+        this.agents = null;
+        try { if (localStorage.getItem(AGENTS_ON_KEY) === 'on') safeInit('Agents', () => this.setAgents(true)); } catch (e) { /* no storage */ }
 
         // Cloud Sync
         this.cloudSync = safeInit('CloudSync', () => new CloudSync(this.storage));
@@ -1686,6 +1691,34 @@ class DJPlayer {
                 }, interval);
             }
         });
+    }
+
+    // ===== AGENTS =====
+
+    // The Agents switch in DJ Settings. On: the desk listens for the agents added there, each
+    // on its own channel, and shows their picks in the DJ ZAO bar. Off: every agent is
+    // disconnected and nothing reaches the decks from one. Saved agents stay for next time.
+    setAgents(on) {
+        try { localStorage.setItem(AGENTS_ON_KEY, on ? 'on' : 'off'); } catch (e) { /* no storage */ }
+        if (on && !this.agents) {
+            this.agents = new AgentHost({
+                publish: (type, data) => this.streamEvents?.emit?.(type, data),
+                director: deskDirector(this),
+                secrets: () => deskSecrets(this),
+                onChange: () => { this.agents?.renderMute?.(); this.djMixz?._renderBar?.(); },
+            });
+            this.agents.start();
+            this.agents.renderMute();
+        } else if (!on && this.agents) {
+            this.agents.picks.dropAll('agents off');
+            this.agents.stop();
+            this.agents = null;
+            for (const id of ['agents-mute', 'agents-queue']) { const b = document.getElementById(id); if (b) { b.style.display = 'none'; b.agentHost = null; } }
+            const panel = document.getElementById('agents-panel');
+            if (panel) { panel.classList.add('hidden'); panel.agentHost = null; }
+            this.djMixz?._renderBar?.();
+        }
+        return !!this.agents;
     }
 
     // ===== STREAM CHAT =====
