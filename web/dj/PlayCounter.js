@@ -1,7 +1,7 @@
 // PlayCounter.js — every SONGCHAINN song played here counts as a stream for its artist
 //
 // IMan, 14 Dec 2026: a play counts everywhere, always. Once 30 seconds of a SongChainn song have
-// been heard (the same bar as songchainn.xyz), the player reports it to SONGCHAINN, which adds
+// been heard (the same bar as songchainn.com), the player reports it to SONGCHAINN, which adds
 // one stream. The desk reports the deck on air, so a set played to a room or a stream is one play.
 // A song playing from this PC's disk counts too. With no internet the plays wait in this browser
 // (up to a week) and go out later.
@@ -10,7 +10,7 @@
 
 import { onAirDeck } from './NowPlaying.js';
 
-export const PLAY_URL = 'https://www.songchainn.xyz/feed/play';
+export const PLAY_URL = 'https://www.songchainn.com/feed/play';
 export const PLAY_SECONDS = 30;
 const KEY = 'songchainn_plays_waiting';
 const WEEK = 7 * 24 * 3600 * 1000;

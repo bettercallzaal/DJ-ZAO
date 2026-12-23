@@ -65,7 +65,7 @@ export function songPage(meta) {
     const id = String(meta.id ?? '');
     const src = meta.source || meta._source || (id.startsWith('songchainn:') ? 'songchainn' : '');
     if (src === 'audius') return audiusPage(meta.permalink);
-    if (src === 'songchainn') return 'https://songchainn.xyz';
+    if (src === 'songchainn') return 'https://songchainn.com';
     return null;
 }
 

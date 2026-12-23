@@ -24,7 +24,7 @@ check('auto mix done, xf left at 0.5: the new song is on air', onAirDeck({ decks
 check('nothing playing: nothing is live', liveDeck({ A: {}, B: {} }, 0.5) === null && liveDeck(null) === null);
 
 check('an Audius song links to its page', songPage({ source: 'audius', permalink: '/imanafrikah/rude-boy' }) === 'https://audius.co/imanafrikah/rude-boy');
-check('a SongChainn song links to SongChainn', songPage({ id: 'songchainn:94e4', _source: 'songchainn' }) === 'https://songchainn.xyz' && songPage({ id: 'songchainn:94e4' }) === 'https://songchainn.xyz');
+check('a SongChainn song links to SongChainn', songPage({ id: 'songchainn:94e4', _source: 'songchainn' }) === 'https://songchainn.com' && songPage({ id: 'songchainn:94e4' }) === 'https://songchainn.com');
 check('a local file has no page', songPage({ id: 'x', source: 'local' }) === null && songPage(null) === null);
 
 // An Audius permalink can only make a link on audius.co

@@ -19,6 +19,8 @@ export const LINK_MAX = 300;
 // Hosts whose song pages MixZ can play, exactly as written (no other subdomain).
 export const PLAY_HOSTS = {
     'audius.co': 'audius', 'www.audius.co': 'audius',
+    'songchainn.com': 'songchainn', 'www.songchainn.com': 'songchainn',
+    // The old address, dead since Dec 2026: links people still paste keep working
     'songchainn.xyz': 'songchainn', 'www.songchainn.xyz': 'songchainn',
 };
 

@@ -1,4 +1,4 @@
-// SongChainn.js — songs from songchainn.xyz, through its public read-only song list.
+// SongChainn.js — songs from songchainn.com, through its public read-only song list.
 // The key below is SongChainn's public "anon" key, the same one its own website ships to every
 // visitor. It can only read the public song list.
 //
