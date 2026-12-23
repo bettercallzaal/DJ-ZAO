@@ -16,6 +16,8 @@ check('default copy explains that the mix is waiting on artist OKs', /artist giv
 check('listener home has no fixed launch count', !/13 songs|40 minutes/i.test(sub ?? ''));
 check('play control is a large touch target', /#listen-home \.lh-play\s*\{[^}]*min-height:\s*64px/.test(html));
 check('secondary controls are at least 48px', /#listen-home \.lh-links a,\s*#listen-home \.lh-dj\s*\{[^}]*min-height:\s*48px/.test(html));
+const short = html.match(/@media \(max-height: 520px\)\s*\{([\s\S]*?\})\s*\}/)?.[1] ?? '';
+check('secondary controls stay at least 48px on short screens', /#listen-home \.lh-links a,\s*#listen-home \.lh-dj\s*\{[^}]*min-height:\s*48px/.test(short));
 check('listener home keeps the notch clear', /env\(safe-area-inset-top\)/.test(html) && /env\(safe-area-inset-bottom\)/.test(html));
 check('listener home does not scroll sideways', /#listen-home\s*\{[^}]*overflow-x:\s*hidden/.test(html));
 
