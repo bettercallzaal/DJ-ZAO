@@ -206,7 +206,7 @@ export class ZaoCrate {
                 console.warn(`[ZaoCrate] could not load ${handle}:`, e.message);
             }
         }
-        // SongChainn: the same artists' songs from songchainn.xyz. A song already found on Audius
+        // SongChainn: the same artists' songs from songchainn.com. A song already found on Audius
         // keeps its Audius copy, which comes with a tempo and key.
         try {
             if (this.dj.songchainn) all.push(...(await this.dj.songchainn.byArtists(SONGCHAINN_ARTISTS, fresh)));

@@ -192,7 +192,7 @@ export async function resolveTracks(mix, fetchFn = fetch, siteBase = '/') {
                 const r = byId.get(scId(t.id));
                 if (!r) { t.title = 'A SongChainn song that is no longer public'; continue; }
                 if (!scAllowed(r.artist_name) || !artistOkTrack({ id: 'songchainn:' + scId(t.id) }) || offAirTrack({ title: r.title, artist: r.artist_name })) { t.title = 'A song that does not play on DJ ZAO'; t.stream = null; continue; }
-                t.title = cleanTitle(r.title, r.artist_name); t.artist = r.artist_name || ''; t.art = r.cover_art_url || null; t.stream = r.audio_url || null; t.page = 'https://songchainn.xyz';
+                t.title = cleanTitle(r.title, r.artist_name); t.artist = r.artist_name || ''; t.art = r.cover_art_url || null; t.stream = r.audio_url || null; t.page = 'https://songchainn.com';
             }
         } catch (e) { for (const t of sc) t.title = t.title || 'SongChainn song (could not be read right now)'; }
     }

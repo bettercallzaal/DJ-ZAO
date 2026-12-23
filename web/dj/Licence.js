@@ -26,12 +26,12 @@ export const SOURCE_LICENCES = {
         uses: { stream: true, dj: true, radio: true, commercial: false },
         terms: 'https://audius.co/legal/terms-of-use',
     },
-    // SongChainn: the artist uploaded it to songchainn.xyz to be streamed and played.
+    // SongChainn: the artist uploaded it to songchainn.com to be streamed and played.
     songchainn: {
         artist: '',
         holder: 'the artist, through SongChainn',
         uses: { stream: true, dj: true, radio: true, commercial: false },
-        terms: 'https://songchainn.xyz',
+        terms: 'https://songchainn.com',
     },
 };
 

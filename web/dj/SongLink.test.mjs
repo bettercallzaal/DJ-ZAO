@@ -48,6 +48,7 @@ check('an artist and song page finds it by its slug', songchainnMatch(list, pars
 check('two songs with the same slug: neither, rather than a guess', songchainnMatch(list, parseSongLink('https://songchainn.xyz/dup/twin')) === null);
 check('an id not in the list: nothing', songchainnMatch(list, parseSongLink('https://songchainn.xyz/song/00000000-0000-0000-0000-000000000000')) === null);
 check('the site\'s own pages are not songs', kind('https://songchainn.xyz/world/x') === 'refused' && kind('https://songchainn.xyz/song/not-an-id') === 'refused' && kind('https://songchainn.xyz/n3m3sis') === 'refused');
+check('the new songchainn.com address works too', songchainnMatch(list, parseSongLink('https://www.songchainn.com/n3m3sis/nemesis-on-the-board'))?.id === 'songchainn:2' && kind('https://songchainn.com.evil.com/song/' + id) === 'refused');
 check('lookalike SongChainn host refused', kind('https://songchainn.xyz.evil.com/song/' + id) === 'refused');
 check('the slug is SongChainn\'s own', slug('Nemesis on the Board') === 'nemesis-on-the-board' && slug('Beyoncé!') === 'beyonce');
 

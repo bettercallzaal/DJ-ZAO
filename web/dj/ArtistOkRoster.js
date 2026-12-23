@@ -1,6 +1,6 @@
 // ArtistOkRoster.js - the SONGCHAINN roster songs OK'd for DJ ZAO by IMan, who manages these artists
 // and gave the OK on their behalf on 13 Dec 2026. One line per song, so any song can be taken off alone.
-// Who is in: VERIFIED_ARTISTS (SongChainn.js), from songchainn.xyz and the two ZAO Audius pages.
+// Who is in: VERIFIED_ARTISTS (SongChainn.js), from songchainn.com and the two ZAO Audius pages.
 // Left out: NDA, Ludah wolf, N3M3SIS and every song OFF_AIR in ZaoCrate.js names (claims, Zaal's word).
 // A song uploaded after this date is not OK'd until its line is added here.
 // Each line: [id, artist, title]
