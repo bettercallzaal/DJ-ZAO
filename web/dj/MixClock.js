@@ -63,13 +63,13 @@ export class MixClock {
         this.el = el;
         const st = document.createElement('style');
         st.textContent = `
-            .mix-clock{margin:8px auto 0;padding:8px 10px;max-width:260px;border-radius:10px;background:#0a0f1a99;border:1px solid #1d2a3f;font:600 11px/1.2 ui-monospace,monospace;color:#8fa3bf}
+            .mix-clock{margin:8px auto 0;padding:8px 10px;max-width:260px;border-radius:10px;background:#0a0f1a99;border:1px solid #1d2a3f;font:600 12px/1.2 ui-monospace,monospace;color:#8fa3bf}
             .mc-row{display:flex;align-items:center;gap:6px;margin:3px 0}.mc-d{width:12px;font-weight:800}
             .mc-row i{width:14px;height:14px;border-radius:50%;background:#1a2436;display:inline-block}
             .mc-a .on{background:#00d4ff;box-shadow:0 0 8px #00d4ff}.mc-b .on{background:#ff6b35;box-shadow:0 0 8px #ff6b35}
             .mc-row i[data-b="1"]{outline:1px solid #ffffff33}
-            .mc-bar{margin-left:auto;padding-left:6px;font-size:10px;white-space:nowrap}.mc-row.air .mc-d{color:#fff}
-            .mc-next{margin-top:4px;text-align:center;color:#ffcf5a;min-height:1.2em;font-size:10px;white-space:nowrap}
+            .mc-bar{margin-left:auto;padding-left:6px;font-size:12px;white-space:nowrap}.mc-row.air .mc-d{color:#fff}
+            .mc-next{margin-top:4px;text-align:center;color:#ffcf5a;min-height:1.2em;font-size:12px;white-space:nowrap}
             .mc-next.sync{color:#3ddc84}`;
         document.head.appendChild(st);
     }
