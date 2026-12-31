@@ -275,6 +275,7 @@ export function tracksFrom(lib, sourceId, artist = '', isOk = artistOkTrack) {
         wavewarz: lib.wavewarzTracks || [],
         jango: lib.jangoTracks || [],
         house: lib.houseTracks || [],
+        hype: lib.hypeTracks || [],
         local: lib.tracks || [],
         songchainn: sc,
         'songchainn-artist': sc.filter((t) => names.some((n) => String(t.artist).toLowerCase().includes(n))),
@@ -317,6 +318,7 @@ export class DjMixz {
             { id: 'wavewarz', label: 'WaveWarZ Powerhouse playlist (Audius)' },
             { id: 'jango', label: 'JANGO: Jango UU, every song (Audius)' },
             { id: 'house', label: 'HOUSE: the WaveWarZ house set, 16 songs (Audius)' },
+            { id: 'hype', label: "HYPE: IMan's hype list (SONGCHAINN)" },
             { id: 'view', label: 'What the library is showing' },
             { id: 'local', label: 'LOCAL tab' },
         ];
@@ -642,6 +644,7 @@ export class DjMixz {
         // Jango's songs are read from Audius the first time they are asked for (the phone too).
         if (sourceId === 'jango' && !(this.dj.library?.jangoTracks || []).length) { this._say('Fetching Jango UU from Audius…'); await this.dj.zaoCrate?.loadJango?.(); }
         if (sourceId === 'house' && !(this.dj.library?.houseTracks || []).length) { this._say('Fetching the HOUSE set from Audius…'); await this.dj.zaoCrate?.loadHouse?.(); }
+        if (sourceId === 'hype' && !(this.dj.library?.hypeTracks || []).length) { this._say('Fetching the HYPE list…'); await this.dj.zaoCrate?.loadHype?.(); }
         const plan = this.build(sourceId, moodId, minutes);
         if (plan.length < 2) { this._say('Fewer than two playable tracks there. Pick another source.'); return false; }
         return this.start();
@@ -739,10 +742,27 @@ export class DjMixz {
         return ok;
     }
 
-    // The WAVEWARZ, JANGO and HOUSE buttons light up for the music that is playing, and only that one.
+    // HYPE: IMan's hype list from Sparkz (Zaal, 31 Dec 2026: "can we play this on dj zao"), straight
+    // into an endless PEAK TIME set. Not PARTY: that one drops the slower songs of the list. 90
+    // minutes fits every song. A second tap goes back to the ZAO crate.
+    async toggleHype() {
+        const on = this._lastBuild?.sourceId !== 'hype' || !this.running;
+        const before = this.mood;
+        if (on) {
+            this._say('Fetching the HYPE list…');
+            const songs = (await this.dj.zaoCrate?.loadHype?.()) || [];
+            if (songs.length < 2) { this._say('HYPE: the list did not load. Check the connection and tap HYPE again.'); return false; }
+        }
+        const ok = await this.startFrom(on ? 'hype' : 'zao', on ? 'peak' : before, on ? 90 : 60, true);
+        this._markSourceButtons(ok === false ? '' : on ? 'hype' : 'zao');
+        if (ok !== false) this._say(on ? 'HYPE: playing the hype list.' : 'Back to the ZAO crate.');
+        return ok;
+    }
+
+    // The WAVEWARZ, JANGO, HOUSE and HYPE buttons light up for the music that is playing, and only that one.
     _markSourceButtons(sourceId) {
         if (typeof document === 'undefined') return;
-        for (const [id, src] of [['wavewarz-btn', 'wavewarz'], ['jango-btn', 'jango'], ['house-btn', 'house']]) {
+        for (const [id, src] of [['wavewarz-btn', 'wavewarz'], ['jango-btn', 'jango'], ['house-btn', 'house'], ['hype-btn', 'hype']]) {
             const b = document.getElementById(id);
             if (b) { b.classList.toggle('active', sourceId === src); b.setAttribute('aria-pressed', String(sourceId === src)); }
         }
@@ -937,6 +957,16 @@ export class DjMixz {
         hs.addEventListener('click', () => this.toggleHouse());
         jg.insertAdjacentElement('afterend', hs);
 
+        // HYPE beside it: one tap plays IMan's hype list, a second tap goes back to the ZAO crate.
+        const hy = document.createElement('button');
+        hy.id = 'hype-btn';
+        hy.className = 'btn-toolbar wavewarz-btn hype-btn';
+        hy.title = "Play IMan's hype list. Tap again for the ZAO crate";
+        hy.textContent = 'HYPE';
+        hy.setAttribute('aria-pressed', 'false');
+        hy.addEventListener('click', () => this.toggleHype());
+        hs.insertAdjacentElement('afterend', hy);
+
         // STREAM PAGE: opens /stream, the page to put on the live stream.
         const sp = document.createElement('a');
         sp.id = 'stream-page-btn';
@@ -946,7 +976,7 @@ export class DjMixz {
         sp.rel = 'noopener';
         sp.title = 'Open the /stream page for the live stream';
         sp.textContent = 'STREAM PAGE';
-        hs.insertAdjacentElement('afterend', sp);
+        hy.insertAdjacentElement('afterend', sp);
 
         const panel = document.createElement('div');
         panel.id = 'djmixz-panel';
@@ -1135,6 +1165,10 @@ export class DjMixz {
                 this._say('Fetching the HOUSE set from Audius…');
                 const songs = (await this.dj.zaoCrate?.loadHouse?.()) || [];
                 this._say(songs.length ? `${songs.length} of the house set in. Pick a mood, then build the set.` : 'The HOUSE set did not load from Audius. Check the connection and pick HOUSE again.');
+            }
+            if (e.target.value === 'hype') {
+                const songs = (await this.dj.zaoCrate?.loadHype?.()) || [];
+                this._say(songs.length ? `${songs.length} hype songs in. Pick a mood, then build the set.` : 'The HYPE list did not load. Check the connection and pick HYPE again.');
             }
             if (e.target.value === 'jango' && !(this.dj.library?.jangoTracks || []).length) {
                 this._say('Fetching Jango UU from Audius…');

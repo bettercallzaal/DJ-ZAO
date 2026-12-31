@@ -45,6 +45,45 @@ export const HOUSE_SET = {
     ],
 };
 
+// The HYPE button plays IMan's hype list, the one at trysparkz.com/listen/hype (Zaal, 31 Dec 2026:
+// "can we play this on dj zao"). All 30 songs of the list are here; the artist and off-air rules
+// below still decide which of them play, so a song joins by itself if its rule is ever lifted.
+export const HYPE_SET = {
+    name: 'Hype',
+    tracks: [
+        { id: 'songchainn:127', title: 'BIG MOVES', artist: 'IMan Afrikah' },
+        { id: 'songchainn:138', title: 'SPARK', artist: 'IMan Afrikah' },
+        { id: 'songchainn:63', title: 'SUPER BASED', artist: '7ROO7H' },
+        { id: 'songchainn:135', title: 'BUILT FOR IT', artist: 'IMan Afrikah' },
+        { id: 'songchainn:149', title: 'BACK ON MY SHIT', artist: 'N6A' },
+        { id: 'songchainn:144', title: 'REACTIVE', artist: 'IMan Afrikah' },
+        { id: 'songchainn:62', title: 'ONCHAIN', artist: '7ROO7H' },
+        { id: 'songchainn:145', title: 'SPEED', artist: 'IMan Afrikah' },
+        { id: 'songchainn:130', title: 'KEPT IT PUSHING', artist: 'IMan Afrikah' },
+        { id: 'songchainn:126', title: 'THE DIAMOND PATH', artist: '7ROO7H' },
+        { id: 'songchainn:141', title: 'BRA! BRA!', artist: 'IMan Afrikah' },
+        { id: 'songchainn:165', title: "I'M HIM", artist: 'N6A' },
+        { id: 'songchainn:112', title: 'AHEAD OF TIME', artist: '7ROO7H' },
+        { id: 'songchainn:132', title: 'MADE', artist: 'IMan Afrikah' },
+        { id: 'songchainn:143', title: 'END GAME', artist: 'IMan Afrikah' },
+        { id: 'songchainn:13', title: '7', artist: '7ROO7H' },
+        { id: 'songchainn:179', title: 'WGE', artist: 'IMan Afrikah' },
+        { id: 'songchainn:111', title: 'TWEAKING', artist: '7ROO7H' },
+        { id: 'songchainn:147', title: 'SWEET', artist: 'IMan Afrikah' },
+        { id: 'songchainn:57', title: 'DISCORD', artist: '7ROO7H' },
+        { id: 'songchainn:d2ee1080-9415-4c92-bdde-fb21805ca73b', title: 'Ohnahji', artist: 'IMan Afrikah' },
+        { id: 'songchainn:2f6820d9-0e5c-434e-989e-8a82d7ce6a1a', title: 'Badness Unleashed', artist: 'T-RAW' },
+        { id: 'songchainn:119', title: 'SELF ADVICE', artist: '7ROO7H' },
+        { id: 'songchainn:195', title: 'TURN IT UP AGAIN', artist: 'IMan Afrikah' },
+        { id: 'songchainn:122', title: 'THE SUMO WRESLER', artist: '7ROO7H' },
+        { id: 'songchainn:200', title: 'STYLE UP', artist: 'IMan Afrikah' },
+        { id: 'songchainn:153', title: 'FLOOD', artist: 'N6A' },
+        { id: 'songchainn:1', title: "Eve's Daughter", artist: '7ROO7H' },
+        { id: 'songchainn:125', title: 'THE FLOWER', artist: '7ROO7H' },
+        { id: 'songchainn:c4544556-df10-42dc-8a74-a36c2607c3db', title: 'Last Night Freestyle', artist: 'IMan Afrikah' },
+    ],
+};
+
 // Artists of whom only the songs named here play (Zaal, 29 Oct 2026: no N3M3SIS diss songs, ever;
 // IMan: keep her dancehall). Artist and song names squashed, as songKey makes them.
 export const ONLY_SONGS = {
@@ -139,6 +178,12 @@ export function houseSongs(tracks) {
         seen.add(k);
         return applySheet(t.bpm ? t : { ...t, bpm: s.bpm });
     }).filter(Boolean);
+}
+
+// The HYPE list out of the SONGCHAINN songs: the list's own order, ready to play, not off air.
+export function hypeSongs(tracks) {
+    const byId = new Map((tracks || []).filter((t) => t && t.id).map((t) => [String(t.id), t]));
+    return HYPE_SET.tracks.map((s) => byId.get(s.id)).filter((t) => t && t.streamUrl && !t.bad && !offAirTrack(t)).map(applySheet);
 }
 
 // Returns the track with the sheet's tempo and key when its title is on the sheet.
@@ -327,6 +372,20 @@ export class ZaoCrate {
             })().finally(() => { this._house = null; });
         }
         return this._house;
+    }
+
+    // The HYPE list from SONGCHAINN into lib.hypeTracks. SongChainn.js keeps the song list for five
+    // minutes, so asking again is cheap. A failed read keeps what was there.
+    async loadHype(fresh = false) {
+        const lib = this.dj.library;
+        if (!lib) return [];
+        try {
+            const songs = hypeSongs(await this.dj.songchainn?.all?.(fresh));
+            if (songs.length) lib.hypeTracks = songs;
+        } catch (e) {
+            console.warn('[ZaoCrate] could not load the HYPE list from SONGCHAINN:', e.message);
+        }
+        return lib.hypeTracks || [];
     }
 
     _buildTab() {

@@ -1,5 +1,5 @@
 // Offline check of the off-air list.   node web/dj/ZaoCrate.test.mjs
-import { OFF_AIR, songKey, artistOffAir, offAirTrack, ONLY_SONGS, JANGO_AUDIUS, STEVE_AUDIUS, jangoSongs, ZaoCrate, HOUSE_SET, houseSongs } from './ZaoCrate.js';
+import { OFF_AIR, songKey, artistOffAir, offAirTrack, ONLY_SONGS, JANGO_AUDIUS, STEVE_AUDIUS, jangoSongs, ZaoCrate, HOUSE_SET, houseSongs, HYPE_SET, hypeSongs } from './ZaoCrate.js';
 
 const off = new Set(OFF_AIR);
 let fail = 0;
@@ -77,6 +77,19 @@ const [h1, h2] = await Promise.all([ZaoCrate.prototype.loadHouse.call(hFake), Za
 check(h1.length === 2 && h2.length === 2 && hLib.houseTracks.length === 2 && hCalls === 1, 'loadHouse asks Audius for all 16 ids once and fills lib.houseTracks');
 const hDown = { dj: { library: {}, audius: { getTracksByIds: async () => { throw new Error('offline'); } } } };
 check((await ZaoCrate.prototype.loadHouse.call(hDown)).length === 0 && !hDown.dj.library.houseTracks, 'Audius down: an empty list, nothing cached');
+
+// HYPE: IMan's hype list, under the same rules as everything else
+const hy = (s, extra = {}) => ({ ...s, source: 'songchainn', streamUrl: 'https://x/' + s.id, ...extra });
+check(HYPE_SET.tracks.length === 30 && new Set(HYPE_SET.tracks.map((t) => t.id)).size === 30, 'the hype list is 30 songs, 30 ids');
+const allHype = hypeSongs(HYPE_SET.tracks.map((s) => hy(s)).reverse());
+check(allHype[0].title === 'BIG MOVES' && allHype.length === 25, `the list keeps its order and drops the 5 off-air 7ROO7H songs (${allHype.length})`);
+check(!allHype.some((t) => offAirTrack(t)), 'no off-air song gets in through the hype list');
+check(hypeSongs([hy(HYPE_SET.tracks[0], { bad: 'short' }), hy(HYPE_SET.tracks[1], { streamUrl: '' })]).length === 0 && hypeSongs(undefined).length === 0, 'broken files and songs with no link are left out');
+const hyLib = {};
+const hyFake = { dj: { library: hyLib, songchainn: { all: async () => HYPE_SET.tracks.slice(0, 2).map((s) => hy(s)) } } };
+check((await ZaoCrate.prototype.loadHype.call(hyFake)).length === 2 && hyLib.hypeTracks.length === 2, 'loadHype fills lib.hypeTracks');
+hyFake.dj.songchainn.all = async () => { throw new Error('offline'); };
+check((await ZaoCrate.prototype.loadHype.call(hyFake)).length === 2, 'a failed read keeps the list that was there');
 
 if (fail) { console.log(`${fail} failed`); process.exit(1); }
 console.log('all passed');
