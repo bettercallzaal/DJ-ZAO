@@ -1,5 +1,5 @@
 // Offline check of DJ MixZ's set planning.   node web/dj/DjMixz.test.mjs
-import { planSet, planTransition, energyOf, MOODS, tracksFrom, tracksForMinutes, uptempo } from './DjMixz.js';
+import { planSet, planTransition, energyOf, MOODS, tracksFrom, tracksForMinutes, uptempo, DjMixz } from './DjMixz.js';
 import { hornPattern } from './Airhorn.js';
 import { HarmonicMixer } from './HarmonicMixer.js';
 const tf = (l, s, a) => tracksFrom(l, s, a, () => true); // the gate itself is tested in ArtistOk.test.mjs
@@ -83,6 +83,22 @@ ok('party: an all-slow list still plays its fastest half', uptempo([T(70, 80, 'A
 ok('party energy never dips below 0.75', Array.from({ length: 21 }, (_, i) => MOODS.find((m) => m.id === 'party').curve(i / 20)).every((e) => e >= 0.75));
 ok('the horn: three full blasts in one take, and the old short-short-long is still there as stabs', hornPattern().length === 3 && hornPattern().every((b) => b.len > 0.9) && hornPattern('stabs')[2].len > hornPattern('stabs')[0].len * 3);
 
+// Changing the mood while a set runs (the front page's modes)
+const run = (busy) => {
+    const tracks = [T(80, 85, 'A minor', 'Reggae'), T(81, 128, 'A minor', 'House'), T(82, 124, 'A minor', 'Afro'), T(83, 126, 'C major', 'House'), T(84, 70, 'A minor', 'Lo-Fi'), T(85, 132, 'A minor', 'House'), T(86, 122, 'A minor', 'Trap')].map((t, i) => ({ ...t, id: 'songchainn:' + [127, 138, 135, 144, 145, 130, 141][i], artist: 'IMan Afrikah', source: 'songchainn' })); // songs cleared for air
+    const plan = planSet(tracks, 'peak', h);
+    const flow = { queue: plan.slice(2).map((p) => p.track), _transitioning: busy };
+    const m = Object.assign(Object.create(DjMixz.prototype), { dj: { library: { hypeTracks: tracks }, harmonic: h, flowMode: flow }, running: true, index: 1, mood: 'peak', plan, scArtist: [], _lastBuild: { sourceId: 'hype', moodId: 'peak', minutes: 90 } });
+    for (const f of ['_partyOn', '_partyOff', '_armNext', '_renderPlan', '_renderBar', '_say']) m[f] = () => {};
+    return { m, flow, before: plan.map((p) => p.track.id) };
+};
+for (const busy of [false, true]) {
+    const { m, flow, before } = run(busy); const stay = busy ? 3 : 2;
+    m.setMood('sunset');
+    const after = m.plan.map((p) => p.track.id);
+    ok(`mode change${busy ? ' mid-blend' : ''}: what is playing stays, no song twice or lost, the queue follows the plan`, after.slice(0, stay).join() === before.slice(0, stay).join() && after.length === 7 && new Set(after).size === 7 && flow.queue.map((t) => t.id).join() === after.slice(2).join() && m._lastBuild.moodId === 'sunset');
+}
+{ const { m } = run(false); ok('an unknown mode changes nothing', m.setMood('x') === false && m.mood === 'peak'); }
 
 console.log(fail ? `${fail} failed` : 'all passed');
 process.exit(fail ? 1 : 0);

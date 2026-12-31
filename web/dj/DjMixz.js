@@ -745,7 +745,7 @@ export class DjMixz {
     // HYPE: IMan's hype list from Sparkz (Zaal, 31 Dec 2026: "can we play this on dj zao"), straight
     // into an endless PEAK TIME set. Not PARTY: that one drops the slower songs of the list. 90
     // minutes fits every song. A second tap goes back to the ZAO crate.
-    async toggleHype() {
+    async toggleHype(mood = 'peak') {
         const on = this._lastBuild?.sourceId !== 'hype' || !this.running;
         const before = this.mood;
         if (on) {
@@ -753,7 +753,7 @@ export class DjMixz {
             const songs = (await this.dj.zaoCrate?.loadHype?.()) || [];
             if (songs.length < 2) { this._say('HYPE: the list did not load. Check the connection and tap HYPE again.'); return false; }
         }
-        const ok = await this.startFrom(on ? 'hype' : 'zao', on ? 'peak' : before, on ? 90 : 60, true);
+        const ok = await this.startFrom(on ? 'hype' : 'zao', on ? mood : before, on ? 90 : 60, true);
         this._markSourceButtons(ok === false ? '' : on ? 'hype' : 'zao');
         if (ok !== false) this._say(on ? 'HYPE: playing the hype list.' : 'Back to the ZAO crate.');
         return ok;
@@ -790,6 +790,32 @@ export class DjMixz {
         this.plan = [...keep, ...rest];
         this._renderPlan();
         this._say(wf ? `Now mixing as ${wf.name}, from the next song on.` : 'Recipe off: the mood decides the moves from the next song on.');
+        return true;
+    }
+
+    // Another mood while the set runs (the front page's modes): the song playing stays, and so does
+    // one already coming in. The songs not heard yet are planned again to fit the new mood.
+    setMood(moodId) {
+        if (!MOODS.some((m) => m.id === moodId)) return false;
+        const flow = this.dj.flowMode;
+        if (!this.running || !flow || !this._lastBuild || !this.plan.length) { this.mood = moodId; return true; }
+        const at = this.index + (this._busy() ? 2 : 1);
+        const keep = this.plan.slice(0, at);
+        const kept = new Set(keep.map((p) => idOf(p.track)));
+        let pool = tracksFrom(this.dj.library || {}, this._lastBuild.sourceId, this.scArtist).filter((t) => !kept.has(idOf(t)));
+        if (moodId === 'party') pool = uptempo(pool);
+        const rest = planSet(pool, moodId, this.dj.harmonic, { shuffle: 1 });
+        if (rest.length) rest[0].move = planTransition(keep[keep.length - 1].track, rest[0].track, this.dj.harmonic, [], { party: moodId === 'party' });
+        this._partyOff();
+        this.mood = moodId;
+        this._lastBuild.moodId = moodId;
+        this.plan = [...keep, ...rest];
+        flow.queue = this.plan.slice(this.index + 1).map((p) => p.track); // mid-blend it still holds the song coming in
+        this._partyOn();
+        if (!this._busy()) this._armNext();
+        this._renderPlan();
+        this._renderBar();
+        this._say(`${MOODS.find((m) => m.id === moodId).label} from the next song on.`);
         return true;
     }
 
