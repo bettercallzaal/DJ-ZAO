@@ -235,8 +235,18 @@
         // from a tap. (IMan, 31 Dec 2026: DJ ZAO has skills, it should mix.)
         (function () {
             var $ = function (id) { return document.getElementById(id); };
-            var btn = $('lh-mix'), now = $('lh-now'), label = btn.textContent, timer = null, asked = -1, mood = 'peak';
+            var btn = $('lh-mix'), now = $('lh-now'), label = btn.textContent, timer = null, asked = 0, mood = 'peak', ahead = null;
             var dj = function () { return window._djPlayer; };
+            // Songs are 3 to 8 MB: fetch the next one while this one plays, so a slow line has it in
+            // time for the blend. Only the last one asked for: a mode change can swap the next song.
+            var fetchAhead = function (track) {
+                var url = track && track.streamUrl;
+                if (!url || (ahead && ahead.url === url)) return;
+                if (ahead) ahead.stop.abort();
+                ahead = { url: url, stop: new AbortController() };
+                var mine = ahead;
+                fetch(url, { signal: mine.stop.signal }).then(function (r) { return r.arrayBuffer(); }).catch(function () { if (ahead === mine) ahead = null; });
+            };
             var idle = function (text) { btn.disabled = false; btn.hidden = false; now.hidden = true; btn.textContent = text || label; clearInterval(timer); };
             var draw = function () {
                 var m = dj().djMixz;
@@ -244,9 +254,11 @@
                 var a = m.plan[m.index], b = m.plan[m.index + 1];
                 $('lh-now-title').textContent = a ? a.track.title + ', ' + a.track.artist : '';
                 $('lh-now-next').textContent = b ? 'Next: ' + b.track.title : '';
-                var blending = dj().flowMode._transitioning || asked === m.index;
-                $('lh-now-say').textContent = blending ? 'Mixing in the next song' : 'DJ ZAO is mixing';
-                $('lh-next').disabled = blending;
+                var d = dj().decks, sound = d.A.isPlaying || d.B.isPlaying;
+                var blending = dj().flowMode._transitioning || Date.now() - asked < 1500;
+                $('lh-now-say').textContent = !sound ? 'Loading the song' : d.A.isPlaying && d.B.isPlaying ? 'Mixing in the next song' : blending ? 'Getting the next song' : 'DJ ZAO is mixing';
+                if (sound && b && !blending) fetchAhead(b.track);
+                $('lh-next').disabled = blending || !sound;
             };
             $('lh-modes').addEventListener('click', function (e) {
                 var b = e.target.closest('[data-mood]');
@@ -262,10 +274,11 @@
                 var ok = false;
                 try { ok = await dj().djMixz.toggleHype(mood); if (ok !== false && dj().djMixz.mood !== mood) dj().djMixz.setMood(mood); } catch (e) { console.warn('[home] hype mix', e); }
                 if (ok === false || !dj().djMixz.running) { idle('Could not load the songs, tap to try again'); return; }
-                btn.hidden = true; now.hidden = false; asked = -1; draw(); timer = setInterval(draw, 1000);
+                btn.hidden = true; now.hidden = false; asked = 0; draw(); timer = setInterval(draw, 1000);
             });
-            $('lh-next').addEventListener('click', function () { asked = dj().djMixz.index; dj().flowMode.skip(); draw(); });
+            $('lh-next').addEventListener('click', function () { asked = Date.now(); dj().flowMode.skip(); draw(); });
             $('lh-stop').addEventListener('click', function () {
+                if (ahead) { ahead.stop.abort(); ahead = null; }
                 dj().djMixz.stop(); dj().flowMode.disable();
                 dj().decks.A.pause(); dj().decks.B.pause(); idle();
             });
