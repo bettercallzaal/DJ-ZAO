@@ -282,7 +282,9 @@ DJ ZAO has its own agent. It suggests the next song in a running DJ ZAO set, wit
    ```
 5. Start a DJ ZAO set and go ON AIR. Picks show in the DJ ZAO bar as "AI PICK FROM DJ ZAO AGENT". Tap one to play it next, or X to dismiss it.
 
-**How it picks:** a key that mixes (same key, one step round the Camelot wheel, or the relative key), then the closest tempo. It waits until the desk says what is on air, sends at most one pick every 30 seconds, and never resends the same pick.
+**How it picks:** a key that mixes (same key, one step round the Camelot wheel, or the relative key), then the closest tempo. Between songs that mix about as well, it puts the artists you tend to take first. It waits until the desk says what is on air, sends at most one pick every 30 seconds, and never resends the same pick.
+
+**It learns from you:** when you take a pick, its artist counts a little more next time, and when you pass one, a little less. An artist you have not tried yet still ranks above one you keep passing. This stays on your machine in `agent/taste.json`. Delete the file to start fresh.
 
 **Optional free model:** set `OPENROUTER_API_KEY` (your own, kept in your shell, never in this repo) and the agent lets a free OpenRouter model choose among the top 3 and write the reason. Defaults: `google/gemma-4-31b-it:free`, then `nvidia/nemotron-3.5-lightning:free`; change them with `DJZAO_AGENT_MODEL` and `DJZAO_AGENT_MODEL_2`, free models only: an id that does not end in `:free` is refused at start. If the model is slow, rate limited or gives a bad answer, the key-and-tempo pick is used, so a set never waits on it.
 

@@ -10,6 +10,8 @@
 //
 //   DJZAO_AGENT_KEY      the mza1. key the desk shows once (Settings > Agents > ADD). Required.
 //   OPENROUTER_API_KEY   optional. Without it, the agent picks by key and tempo only.
+//   DJZAO_AGENT_TASTE    optional, where to keep what this DJ tends to take (taste.json here).
+//                        It stays on this machine. Delete the file to start fresh.
 //   DJZAO_AGENT_MODEL    optional, a free OpenRouter model (default below), and
 //   DJZAO_AGENT_MODEL_2  a second one, tried when the first does not answer.
 //                        Only free models (ids ending in :free) are allowed: Zaal's yes was for
@@ -17,11 +19,13 @@
 //
 // Run:  cd agent && npm install && DJZAO_AGENT_KEY=mza1.... node dj-zao-agent.mjs
 
-import { pathToFileURL } from 'node:url';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BROKERS, linkKeys, seal, unseal, fresh } from '../web/dj/RemoteLink.js';
 import { tokenFromKey } from '../web/dj/AgentLink.js';
 import { PICK_RATE_MS } from '../web/dj/AgentPick.js';
 import { rank, rulesPick, modelPrompt, readModelAnswer, TOP_N } from './pick.mjs';
+import { learn, readTaste, sameSong, writeTaste } from './taste.mjs';
 
 export const DEFAULT_MODEL = 'google/gemma-4-31b-it:free';
 export const DEFAULT_MODEL_2 = 'nvidia/nemotron-3.5-lightning:free';
@@ -63,12 +67,13 @@ export async function askModel({ apiKey, models, top, onAir, fetchImpl = fetch }
 }
 
 export class DjZaoAgent {
-    constructor({ key, apiKey = '', models = [DEFAULT_MODEL, DEFAULT_MODEL_2], connect = null, brokers = BROKERS, fetchImpl = fetch } = {}) {
+    constructor({ key, apiKey = '', models = [DEFAULT_MODEL, DEFAULT_MODEL_2], connect = null, brokers = BROKERS, fetchImpl = fetch, taste = new Map(), saveTaste = null } = {}) {
         const token = tokenFromKey(key);
         if (!token) throw new Error('DJZAO_AGENT_KEY is not an agent key (it starts with mza1.)');
         const paid = models.filter((m) => m && !isFreeModel(m));
         if (paid.length) throw new Error(`only free OpenRouter models are allowed (ids ending in :free), refused: ${paid.join(', ')}`);
-        Object.assign(this, { token, apiKey, models, connect, brokers, fetchImpl });
+        Object.assign(this, { token, apiKey, models, connect, brokers, fetchImpl, taste, saveTaste });
+        this.offered = null;     // the pick the desk is showing, until a song comes on air
         this.clients = [];
         this.seen = new Map();
         this.onAir = null;       // the last track.changed the desk sent
@@ -114,10 +119,10 @@ export class DjZaoAgent {
         if (msg.t === 'welcome') { if (!this.welcomed) { this.welcomed = true; log(`desk says welcome, as "${msg.name}"`); this.send({ t: 'tracks' }); } return; }
         if (msg.t === 'muted') { log(msg.on ? 'the DJ muted all agents: quiet until unmuted' : 'agents unmuted'); return; }
         // A new song on air is a new situation: ask for the set again at once
-        if (msg.t === 'ev' && msg.ev?.type === 'track.changed') { this.onAir = msg.ev.data || null; this.lastPicked = null; this.send({ t: 'tracks' }); return; }
+        if (msg.t === 'ev' && msg.ev?.type === 'track.changed') { this.learnFrom(msg.ev.data); this.onAir = msg.ev.data || null; this.lastPicked = null; this.send({ t: 'tracks' }); return; }
         if (msg.t === 'pick') {
-            if (msg.status === 'waiting') this.stats.waiting++;
-            else { this.stats.refused++; this.lastPicked = null; this.lastList = ''; }   // try again on the next ask
+            if (msg.status === 'waiting') { this.stats.waiting++; if (this.offered) this.offered.shown = true; }
+            else { this.offered = null; this.stats.refused++; this.lastPicked = null; this.lastList = ''; }   // try again on the next ask
             log(`pick ${msg.status}${msg.reason ? `: ${msg.reason}` : ''}`);
             return;
         }
@@ -127,6 +132,17 @@ export class DjZaoAgent {
         }
     }
 
+    // The song that just came on air settles the pick the desk was showing: taken or passed.
+    learnFrom(song) {
+        const o = this.offered;
+        if (!o?.shown || !song || sameSong(song, this.onAir)) return;
+        this.offered = null;
+        const taken = sameSong(song, o.song);
+        this.taste = learn(this.taste, o.song.artist, taken);
+        log(`${taken ? 'taken' : 'passed'}: ${o.song.title}`);
+        try { this.saveTaste?.(writeTaste(this.taste)); } catch (e) { log(`taste not saved: ${e.message}`); }
+    }
+
     // One pick per new situation: a new song on air or a changed list. Same pick, no resend.
     // Nothing is picked until the desk has said what is on air (track.changed, sent while ON
     // AIR): without it a pick could only repeat the set's own order.
@@ -134,10 +150,10 @@ export class DjZaoAgent {
         const sig = list.map((t) => t.id).join('|');
         if (!list.length) { this.lastList = sig; return; }
         if (!this.onAir) { if (sig !== this.lastList) log('waiting for the song on air before picking'); this.lastList = sig; return; }
-        const rules = rulesPick(list, this.onAir);
+        const rules = rulesPick(list, this.onAir, this.taste);
         if (!rules || (rules.id === this.lastPicked && sig === this.lastList)) return;
         this.lastList = sig;
-        const top = rank(list, this.onAir).slice(0, TOP_N).map((r) => r.t);
+        const top = rank(list, this.onAir, this.taste).slice(0, TOP_N).map((r) => r.t);
         const model = await askModel({ apiKey: this.apiKey, models: this.models, top, onAir: this.onAir, fetchImpl: this.fetchImpl });
         const pick = model || rules;
         if (model) this.stats.model++;
@@ -146,6 +162,7 @@ export class DjZaoAgent {
         this.stats.picks++;
         const song = list.find((t) => t.id === pick.id);
         log(`suggesting ${song?.title || pick.id}: ${pick.why}${model ? ` (${model.model})` : ' (rules)'}`);
+        this.offered = song ? { song, shown: false } : null;
         await this.send({ t: 'recommend', track: pick.id, why: pick.why });
     }
 }
@@ -153,9 +170,12 @@ export class DjZaoAgent {
 // Run as a program (not when imported by a test)
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const env = process.env;
+    const tasteFile = env.DJZAO_AGENT_TASTE || fileURLToPath(new URL('./taste.json', import.meta.url));
+    let taste = new Map();
+    try { taste = readTaste(JSON.parse(readFileSync(tasteFile, 'utf8'))); } catch (e) { if (e.code !== 'ENOENT') log(`taste file not readable, starting fresh: ${e.message}`); }
     let agent;
     try {
-        agent = new DjZaoAgent({ key: env.DJZAO_AGENT_KEY, apiKey: env.OPENROUTER_API_KEY || '', models: [env.DJZAO_AGENT_MODEL || DEFAULT_MODEL, env.DJZAO_AGENT_MODEL_2 || DEFAULT_MODEL_2] });
+        agent = new DjZaoAgent({ key: env.DJZAO_AGENT_KEY, apiKey: env.OPENROUTER_API_KEY || '', models: [env.DJZAO_AGENT_MODEL || DEFAULT_MODEL, env.DJZAO_AGENT_MODEL_2 || DEFAULT_MODEL_2], taste, saveTaste: (t) => writeFileSync(tasteFile, JSON.stringify(t, null, 1)) });
     } catch (e) {
         console.error(e.message);
         process.exit(1);

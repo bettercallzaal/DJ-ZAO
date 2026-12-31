@@ -7,8 +7,11 @@
 // model may then choose among the rules' top 3 and write the reason; whatever it says is
 // checked here, and the rules' first choice stands whenever the model's answer is unusable.
 
+import { scoreOf, takenOf } from './taste.mjs';
+
 export const WHY_MAX = 140;   // the desk cuts a reason to this (AgentPick.WHY_MAX)
 export const TOP_N = 3;
+export const TEMPO_STEP = 3;   // BPM: songs in the same step mix about as well, so taste may order them
 
 const CAMELOT = {
     abm: '1A', 'g#m': '1A', b: '1B', ebm: '2A', 'd#m': '2A', 'f#': '2B', gb: '2B',
@@ -42,6 +45,8 @@ export function keyDistance(a, b) {
     return 2;
 }
 
+const step = (gap) => Math.floor(gap / TEMPO_STEP);
+
 // Tempo gap in BPM, counting half and double time as the same tempo. Unknown is far.
 export function bpmGap(a, b) {
     const x = Number(a), y = Number(b);
@@ -49,17 +54,18 @@ export function bpmGap(a, b) {
     return Math.min(Math.abs(x - y), Math.abs(x * 2 - y), Math.abs(x - y * 2));
 }
 
-// Songs ranked against the one on air, best first. With nothing on air, the set's own order.
-export function rank(list = [], onAir = null) {
+// Songs ranked against the one on air, best first: key, then tempo step, then what this DJ
+// tends to take, then the exact tempo. With nothing on air, the set's own order.
+export function rank(list = [], onAir = null, taste = null) {
     const songs = list.filter((t) => t && typeof t.id === 'string' && t.id);
     if (!onAir) return songs.map((t, i) => ({ t, k: 2, g: 99, i }));
     return songs
-        .map((t, i) => ({ t, k: keyDistance(onAir.key, t.key), g: bpmGap(onAir.bpm, t.bpm), i }))
-        .sort((p, q) => p.k - q.k || p.g - q.g || p.i - q.i);
+        .map((t, i) => ({ t, k: keyDistance(onAir.key, t.key), g: bpmGap(onAir.bpm, t.bpm), s: scoreOf(taste, t.artist), i }))
+        .sort((p, q) => p.k - q.k || step(p.g) - step(q.g) || q.s - p.s || p.g - q.g || p.i - q.i);
 }
 
 // The rules' own reason for a song, short and plain.
-export function rulesWhy(r, onAir) {
+export function rulesWhy(r, onAir, taste = null) {
     if (!onAir) return 'next in the set';
     const parts = [];
     if (r.k === 0) parts.push('same key');
@@ -68,13 +74,15 @@ export function rulesWhy(r, onAir) {
         const d = Math.round(Number(r.t.bpm) - Number(onAir.bpm));
         parts.push(r.g <= 0.5 ? 'same tempo' : `${d > 0 ? '+' : ''}${d} BPM`);
     }
+    const n = takenOf(taste, r.t.artist);
+    if (n > 0) parts.push(`you took ${n} from this artist`);
     return (parts.join(', ') || 'closest fit left in the set').slice(0, WHY_MAX);
 }
 
 // The rules' pick: { id, why } or null when the set has nothing left.
-export function rulesPick(list, onAir) {
-    const r = rank(list, onAir)[0];
-    return r ? { id: r.t.id, why: rulesWhy(r, onAir) } : null;
+export function rulesPick(list, onAir, taste = null) {
+    const r = rank(list, onAir, taste)[0];
+    return r ? { id: r.t.id, why: rulesWhy(r, onAir, taste) } : null;
 }
 
 // What the model is asked. Song fields only: titles, artists, tempo and key, never a link.
