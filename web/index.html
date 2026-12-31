@@ -95,16 +95,34 @@
         #listen-home .lh-play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
         #listen-home .lh-sub { margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.45; color: rgba(245, 241, 232, 0.82); }
         #listen-home .lh-links { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
-        #listen-home .lh-links a, #listen-home .lh-dj {
+        #listen-home .lh-links a, #listen-home .lh-mix, #listen-home .lh-dj {
             display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px;
             padding: 12px 16px; border-radius: 14px; text-decoration: none; text-align: center;
             font-family: inherit; font-size: 1rem; line-height: 1.3; cursor: pointer;
             -webkit-appearance: none; appearance: none;
             transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
         }
-        #listen-home .lh-links a {
+        #listen-home .lh-links a, #listen-home .lh-mix {
             border: 1px solid rgba(245, 197, 66, 0.32); color: #f5f1e8; background: rgba(255, 255, 255, 0.03);
         }
+        #listen-home .lh-mix[hidden], #listen-home .lh-now[hidden] { display: none; }
+        #listen-home .lh-mix:active { background: rgba(245, 197, 66, 0.14); }
+        #listen-home .lh-mix:disabled { opacity: 0.7; cursor: default; }
+        #listen-home .lh-now {
+            display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; text-align: left;
+            padding: 10px 10px 10px 14px; border-radius: 14px; border: 1px solid #f5c542; background: rgba(245, 197, 66, 0.1);
+        }
+        #listen-home .lh-now-text { min-width: 0; }
+        #listen-home .lh-now-text > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #listen-home .lh-now-text span, #listen-home .lh-now-text small { font-size: 0.8125rem; line-height: 1.35; color: rgba(245, 241, 232, 0.82); }
+        #listen-home .lh-now-text span { color: #f5c542; }
+        #listen-home .lh-now-text b { font-size: 1rem; line-height: 1.35; }
+        #listen-home .lh-now button {
+            min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(245, 197, 66, 0.4);
+            background: rgba(255, 255, 255, 0.05); color: #f5f1e8; font: inherit; font-size: 0.9375rem; cursor: pointer;
+        }
+        #listen-home .lh-now button:disabled { opacity: 0.45; cursor: default; }
+        #listen-home .lh-mix:focus-visible, #listen-home .lh-now button:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
         #listen-home .lh-links a:active { background: rgba(245, 197, 66, 0.14); }
         #listen-home .lh-links a:focus-visible, #listen-home .lh-dj:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
         #listen-home .lh-dj {
@@ -151,7 +169,16 @@
                     <a class="lh-play" href="/launch" hidden>PLAY THE MIX</a>
                     <p class="lh-sub">The WaveWarZ Africa launch mix opens here as each artist gives their OK.</p>
                     <div class="lh-links">
-                        <a href="/m/hype">Play the hype list</a>
+                        <button type="button" class="lh-mix" id="lh-mix">DJ ZAO, mix the hype list</button>
+                        <div class="lh-now" id="lh-now" hidden>
+                            <div class="lh-now-text" role="status">
+                                <span id="lh-now-say">DJ ZAO is mixing</span>
+                                <b id="lh-now-title"></b>
+                                <small id="lh-now-next"></small>
+                            </div>
+                            <button type="button" id="lh-next">Next</button>
+                            <button type="button" id="lh-stop">Stop</button>
+                        </div>
                         <a href="https://trysparkz.com/c/wavewarz-africa" target="_blank" rel="noopener">Back the artists on Sparkz</a>
                         <a href="/lobbies">Listen live in a lobby</a>
                     </div>
@@ -187,6 +214,41 @@
             document.querySelector('#listen-home .lh-sub').textContent = 'WaveWarZ Africa launch mix.';
             document.querySelector('#listen-home .lh-play').hidden = false;
         }
+    </script>
+    <script>
+        // DJ ZAO mixes the hype list from this page: the real DJ (DjMixz.js) on the decks behind it,
+        // planning the order and the blends. Started by the tap itself, since phones only allow sound
+        // from a tap. (IMan, 31 Dec 2026: DJ ZAO has skills, it should mix.)
+        (function () {
+            var $ = function (id) { return document.getElementById(id); };
+            var btn = $('lh-mix'), now = $('lh-now'), label = btn.textContent, timer = null, asked = -1;
+            var dj = function () { return window._djPlayer; };
+            var idle = function (text) { btn.disabled = false; btn.hidden = false; now.hidden = true; btn.textContent = text || label; clearInterval(timer); };
+            var draw = function () {
+                var m = dj().djMixz;
+                if (!m.running) { idle(); return; }
+                var a = m.plan[m.index], b = m.plan[m.index + 1];
+                $('lh-now-title').textContent = a ? a.track.title + ', ' + a.track.artist : '';
+                $('lh-now-next').textContent = b ? 'Next: ' + b.track.title : '';
+                var blending = dj().flowMode._transitioning || asked === m.index;
+                $('lh-now-say').textContent = blending ? 'Mixing in the next song' : 'DJ ZAO is mixing';
+                $('lh-next').disabled = blending;
+            };
+            btn.addEventListener('click', async function () {
+                if (!dj() || !dj().djMixz) { btn.textContent = 'Getting ready, tap again in a moment'; setTimeout(function () { idle(); }, 2500); return; }
+                btn.disabled = true; btn.textContent = 'DJ ZAO is picking the first song';
+                try { dj().audioRouter.resume(); } catch (e) { /* the decks ask again themselves */ }
+                var ok = false;
+                try { ok = await dj().djMixz.toggleHype(); } catch (e) { console.warn('[home] hype mix', e); }
+                if (ok === false || !dj().djMixz.running) { idle('Could not load the songs, tap to try again'); return; }
+                btn.hidden = true; now.hidden = false; asked = -1; draw(); timer = setInterval(draw, 1000);
+            });
+            $('lh-next').addEventListener('click', function () { asked = dj().djMixz.index; dj().flowMode.skip(); draw(); });
+            $('lh-stop').addEventListener('click', function () {
+                dj().djMixz.stop(); dj().flowMode.disable();
+                dj().decks.A.pause(); dj().decks.B.pause(); idle();
+            });
+        })();
     </script>
     <div id="dj-app">
 
