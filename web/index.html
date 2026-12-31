@@ -108,6 +108,13 @@
         #listen-home .lh-mix[hidden], #listen-home .lh-now[hidden] { display: none; }
         #listen-home .lh-mix:active { background: rgba(245, 197, 66, 0.14); }
         #listen-home .lh-mix:disabled { opacity: 0.7; cursor: default; }
+        #listen-home .lh-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+        #listen-home .lh-modes button {
+            flex: 1 1 30%; min-height: 48px; padding: 0 6px; border-radius: 999px; border: 1px solid rgba(245, 241, 232, 0.2);
+            background: transparent; color: rgba(245, 241, 232, 0.82); font: inherit; font-size: 0.875rem; white-space: nowrap; cursor: pointer;
+        }
+        #listen-home .lh-modes button[aria-pressed="true"] { background: rgba(245, 197, 66, 0.16); border-color: #f5c542; color: #f5c542; }
+        #listen-home .lh-modes button:focus-visible { outline: 3px solid #f5c542; outline-offset: 2px; }
         #listen-home .lh-now {
             display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; text-align: left;
             padding: 10px 10px 10px 14px; border-radius: 14px; border: 1px solid #f5c542; background: rgba(245, 197, 66, 0.1);
@@ -169,6 +176,13 @@
                     <a class="lh-play" href="/launch" hidden>PLAY THE MIX</a>
                     <p class="lh-sub">The WaveWarZ Africa launch mix opens here as each artist gives their OK.</p>
                     <div class="lh-links">
+                        <div class="lh-modes" id="lh-modes" role="group" aria-label="Pick a mode for the mix">
+                            <button type="button" data-mood="peak" aria-pressed="true">Peak time</button>
+                            <button type="button" data-mood="party" aria-pressed="false">Party</button>
+                            <button type="button" data-mood="journey" aria-pressed="false">Journey</button>
+                            <button type="button" data-mood="warmup" aria-pressed="false">Warm up</button>
+                            <button type="button" data-mood="sunset" aria-pressed="false">Sunset</button>
+                        </div>
                         <button type="button" class="lh-mix" id="lh-mix">DJ ZAO, mix the hype list</button>
                         <div class="lh-now" id="lh-now" hidden>
                             <div class="lh-now-text" role="status">
@@ -221,7 +235,7 @@
         // from a tap. (IMan, 31 Dec 2026: DJ ZAO has skills, it should mix.)
         (function () {
             var $ = function (id) { return document.getElementById(id); };
-            var btn = $('lh-mix'), now = $('lh-now'), label = btn.textContent, timer = null, asked = -1;
+            var btn = $('lh-mix'), now = $('lh-now'), label = btn.textContent, timer = null, asked = -1, mood = 'peak';
             var dj = function () { return window._djPlayer; };
             var idle = function (text) { btn.disabled = false; btn.hidden = false; now.hidden = true; btn.textContent = text || label; clearInterval(timer); };
             var draw = function () {
@@ -234,12 +248,19 @@
                 $('lh-now-say').textContent = blending ? 'Mixing in the next song' : 'DJ ZAO is mixing';
                 $('lh-next').disabled = blending;
             };
+            $('lh-modes').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-mood]');
+                if (!b) return;
+                mood = b.dataset.mood;
+                $('lh-modes').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+                if (dj() && dj().djMixz && dj().djMixz.running) { dj().djMixz.setMood(mood); draw(); }
+            });
             btn.addEventListener('click', async function () {
                 if (!dj() || !dj().djMixz) { btn.textContent = 'Getting ready, tap again in a moment'; setTimeout(function () { idle(); }, 2500); return; }
                 btn.disabled = true; btn.textContent = 'DJ ZAO is picking the first song';
                 try { dj().audioRouter.resume(); } catch (e) { /* the decks ask again themselves */ }
                 var ok = false;
-                try { ok = await dj().djMixz.toggleHype(); } catch (e) { console.warn('[home] hype mix', e); }
+                try { ok = await dj().djMixz.toggleHype(mood); if (ok !== false && dj().djMixz.mood !== mood) dj().djMixz.setMood(mood); } catch (e) { console.warn('[home] hype mix', e); }
                 if (ok === false || !dj().djMixz.running) { idle('Could not load the songs, tap to try again'); return; }
                 btn.hidden = true; now.hidden = false; asked = -1; draw(); timer = setInterval(draw, 1000);
             });
